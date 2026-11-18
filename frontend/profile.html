@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My profile · Note2Learn</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/pages/profile.js"></script>
+    <link rel="stylesheet" href="./css/workspace.css" />
+    <link rel="stylesheet" href="./css/appearance.css" />
+  </head>
+  <body data-page="profile">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <section class="boot" id="boot" aria-live="polite">
+      <img src="./assets/mark.svg" width="48" height="48" alt="" />
+      <h1 id="boot-title">Opening your profile…</h1>
+      <p id="boot-message" class="message" hidden=""></p>
+      <a href="./login.html">Go to sign in</a>
+      <a href="./blueprints.html">Read the import guide</a>
+    </section>
+    <div class="app-layout" id="workspace" hidden="">
+      <aside class="sidebar">
+        <a class="brand" href="./index.html">
+          <img src="./assets/mark.svg" width="36" height="36" alt="" />
+          Note2Learn
+          <span class="brand-dot">.</span>
+        </a>
+        <p class="nav-label">YOUR WORKSPACE</p>
+        <nav aria-label="Main navigation">
+          <a class="nav-link" href="./index.html">
+            <span aria-hidden="true">▦</span>
+            Home
+          </a>
+          <a class="nav-link" href="./subjects.html">
+            <span aria-hidden="true">◫</span>
+            Subjects
+          </a>
+          <a class="nav-link" href="./notes.html">
+            <span aria-hidden="true">▤</span>
+            Notes
+          </a>
+          <a class="nav-link" href="./flashcards.html">
+            <span aria-hidden="true">▱</span>
+            Flashcards
+          </a>
+          <a class="nav-link" href="./revision.html">
+            <span aria-hidden="true">↻</span>
+            Revision
+          </a>
+          <a class="nav-link" href="./blueprints.html">
+            <span aria-hidden="true">↳</span>
+            Import blueprints
+          </a>
+          <a class="nav-link active" href="./profile.html" aria-current="page">
+            <span aria-hidden="true">◉</span>
+            My profile
+          </a>
+        </nav>
+        <div class="sidebar-note">
+          <span class="eyebrow">ROOM TO GROW</span>
+          <p>
+            A little structure.
+            <br />
+            A lot more clarity.
+          </p>
+          <span class="muted">Your learning workspace starts here.</span>
+        </div>
+        <button class="sign-out" id="sign-out" type="button">
+          ↪
+          <span>Sign out</span>
+        </button>
+      </aside>
+      <div class="app-body">
+        <header class="workspace-header">
+          <span>
+            My workspace
+            <span class="header-divider">/</span>
+            <strong>My profile</strong>
+          </span>
+          <div class="account-chip">
+            <span class="status-pill" id="profile-status">Loading profile…</span>
+            <button
+              type="button"
+              class="theme-toggle"
+              data-theme-toggle=""
+              role="switch"
+              aria-checked="false"
+              aria-label="Dark mode"
+            >
+              <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+              <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+              </svg>
+              <span class="theme-track" aria-hidden="true"><span></span></span>
+            </button>
+            <span class="avatar" id="avatar" aria-hidden="true">S</span>
+          </div>
+        </header>
+        <main id="main" class="workspace-main">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR CORNER OF NOTE2LEARN.</p>
+              <h1>My profile.</h1>
+              <p class="muted">A few details that make this space yours.</p>
+            </div>
+            <a class="button outline" href="./index.html">Back to Home ↗</a>
+          </div>
+          <p
+            id="page-message"
+            class="message"
+            role="status"
+            aria-live="polite"
+            hidden=""
+          ></p>
+          <div class="profile-layout">
+            <section class="profile-summary" aria-labelledby="profile-display-name">
+              <span class="profile-initial" id="profile-initial" aria-hidden="true">
+                S
+              </span>
+              <h2 id="profile-display-name">Student</h2>
+              <p class="muted" id="profile-display-email"></p>
+              <dl>
+                <dt>Account created</dt>
+                <dd id="profile-created">Loading…</dd>
+                <dt>Email status</dt>
+                <dd id="profile-email-status">Loading…</dd>
+                <dt>Sign-in method</dt>
+                <dd>Email and password</dd>
+              </dl>
+            </section>
+            <form class="profile-form panel" id="profile-form">
+              <fieldset disabled="">
+                <h2>Your details</h2>
+                <div class="field">
+                  <label for="profile-name">Your name</label>
+                  <input
+                    id="profile-name"
+                    name="name"
+                    maxlength="80"
+                    autocomplete="name"
+                    required=""
+                  />
+                </div>
+                <div class="field">
+                  <label for="profile-email">Email address</label>
+                  <input
+                    id="profile-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    readonly=""
+                  />
+                  <small>This is the address you use to sign in.</small>
+                </div>
+                <p
+                  class="message"
+                  id="profile-message"
+                  role="status"
+                  aria-live="polite"
+                  hidden=""
+                ></p>
+                <button class="button primary" type="submit">Save profile</button>
+              </fieldset>
+            </form>
+          </div>
+        </main>
+        <footer class="workspace-footer">
+          Note2Learn
+          <span>One idea at a time.</span>
+        </footer>
+      </div>
+    </div>
+    <noscript>
+      <p class="noscript">
+        JavaScript is required for your private workspace.
+        <a href="./blueprints.html">Read the import guide</a>
+        .
+      </p>
+    </noscript>
+  </body>
+</html>
+

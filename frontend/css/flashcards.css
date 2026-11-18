@@ -1,0 +1,239 @@
+.library-intro {
+  flex-wrap: wrap;
+}
+
+.library-intro > .button {
+  margin-left: auto;
+}
+
+.card-question {
+  white-space: pre-wrap;
+}
+
+.card-answer {
+  margin-bottom: 24px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.card-answer summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.card-answer p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+.revision-badge {
+  font-size: 10px;
+  color: #667755;
+}
+
+.revision-statistics {
+  margin-bottom: 28px;
+  padding: 22px 25px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: white;
+}
+
+.revision-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.revision-progress-row progress {
+  flex: 1;
+  min-width: 40px;
+  height: 9px;
+  accent-color: var(--green);
+}
+
+.revision-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.revision-counts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.revision-counts strong {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.revision-counts span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.revision-panel {
+  max-width: 850px;
+  margin: auto;
+}
+
+.revision-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 15px;
+  font-size: 11px;
+}
+
+.study-card {
+  width: 100%;
+  min-height: 280px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  border: 1px solid #d7dfcc;
+  border-radius: 17px;
+  background: #fffef9;
+  color: var(--ink);
+  box-shadow: 0 6px 20px #1a3c2810;
+}
+
+.study-card[aria-pressed='true'] {
+  background: #eff3e7;
+}
+
+.study-card .eyebrow {
+  margin: 0;
+}
+
+#revision-text {
+  font-family: 'Manrope', sans-serif;
+  font-size: 25px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  max-width: 100%;
+  overflow-y: auto;
+}
+
+.study-card[aria-pressed='true'] #revision-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 18px;
+}
+
+.study-card-cue {
+  font-size: 10px;
+  color: #7e8c71;
+}
+
+.flip-hint {
+  text-align: center;
+  font-size: 11px;
+  margin: 15px 0 20px;
+}
+
+.revision-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.revision-navigation .button {
+  font-size: 11px;
+}
+
+.rating-panel {
+  border-top: 1px solid var(--line);
+  margin-top: 25px;
+  padding-top: 20px;
+  text-align: center;
+}
+
+.rating-panel p {
+  font-size: 11px;
+}
+
+.rating-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.rating-known {
+  background: #e1ecd6;
+  color: #35502c;
+}
+
+.rating-revise {
+  background: #f4e8ce;
+  color: #735223;
+}
+
+.rating-unknown {
+  background: #f0deda;
+  color: #7f4034;
+}
+
+.revision-restart {
+  text-align: center;
+  margin-top: 25px;
+}
+
+@media (max-width: 760px) {
+  .library-intro > .button {
+    margin-left: 0;
+  }
+
+  .revision-statistics {
+    padding: 20px;
+  }
+
+  .revision-counts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .study-card {
+    min-height: 250px;
+    padding: 26px 20px;
+  }
+
+  #revision-text {
+    font-size: 21px;
+  }
+
+  .rating-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rating-actions .button {
+    padding: 12px 14px;
+    font-size: 11px;
+  }
+
+  .revision-navigation {
+    flex-wrap: wrap;
+  }
+
+  .revision-navigation .revision-badge {
+    order: 3;
+    flex-basis: 100%;
+    text-align: center;
+  }
+}

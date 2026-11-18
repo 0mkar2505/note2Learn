@@ -1,0 +1,13 @@
+node_modules/
+.firebase/
+*-debug.log
+.env
+.env.*
+!.env.example
+coverage/
+baseline.json
+dist/
+AGENTS.md
+PROJECT_MEMORY.md
+README.md
+

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · Note2Learn</title>
+    <meta
+      name="description"
+      content="A personal workspace for your notes, question banks, and revision."
+    />
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/pages/login.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
+  </head>
+  <body class="auth-page">
+    <a class="skip-link" href="#auth-form">Skip to sign in</a>
+    <main class="auth-layout">
+      <section class="auth-story" aria-label="About Note2Learn">
+        <a class="brand" href="./login.html">
+          <img src="./assets/mark.svg" width="40" height="40" alt="" />
+          Note2Learn
+          <span class="brand-dot">.</span>
+        </a>
+        <div class="story-content">
+          <p class="eyebrow light">LESS RETYPING. MORE LEARNING.</p>
+          <h1>
+            Good notes.
+            <br />
+            Better understanding.
+          </h1>
+          <p class="story-description">
+            Give everything you’re learning a place to belong. Turn the material you
+            already have into your next moment of clarity.
+          </p>
+          <div class="study-illustration" aria-hidden="true">
+            <div class="paper paper-back">
+              <span class="paper-label">YOUR MATERIAL</span>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <div class="paper paper-front">
+              <span class="paper-label">A LITTLE EVERY DAY</span>
+              <div class="paper-question">
+                What will you
+                <br />
+                understand today?
+              </div>
+              <span class="paper-footer">
+                Curiosity is a good place to start.
+                <b>↗</b>
+              </span>
+            </div>
+            <span class="illustration-star">✳</span>
+            <span class="illustration-tag">Make it make sense.</span>
+          </div>
+        </div>
+        <p class="story-bottom">Your material. Your pace. Your progress.</p>
+      </section>
+      <section class="auth-panel" aria-labelledby="form-title">
+        <div class="auth-topline">
+          <span>YOUR PERSONAL STUDY SPACE</span>
+          <a href="./blueprints.html">Explore import blueprints ↗</a>
+          <button
+            type="button"
+            class="theme-toggle"
+            data-theme-toggle=""
+            role="switch"
+            aria-checked="false"
+            aria-label="Dark mode"
+          >
+            <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+            </svg>
+            <span class="theme-track" aria-hidden="true"><span></span></span>
+          </button>
+        </div>
+        <div class="auth-form-wrap">
+          <p class="eyebrow">A FRESH PAGE</p>
+          <h2 id="form-title">Welcome back.</h2>
+          <p class="muted" id="form-description">
+            Sign in to your personal study workspace.
+          </p>
+          <div class="auth-tabs" role="tablist" aria-label="Account access">
+            <button
+              type="button"
+              role="tab"
+              id="login-tab"
+              aria-controls="auth-form"
+              data-mode="login"
+              aria-selected="true"
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="register-tab"
+              aria-controls="auth-form"
+              data-mode="register"
+              aria-selected="false"
+            >
+              Create account
+            </button>
+          </div>
+          <form id="auth-form">
+            <div class="field" data-register="" hidden="">
+              <label for="name">Your name</label>
+              <input
+                id="name"
+                name="name"
+                autocomplete="name"
+                maxlength="80"
+                placeholder="What should we call you?"
+                required=""
+                disabled=""
+              />
+            </div>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required=""
+              />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="password-field">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  required=""
+                />
+                <button
+                  type="button"
+                  id="show-password"
+                  aria-controls="password"
+                  aria-label="Show password"
+                  title="Show password"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path class="eye-slash" d="m3 3 18 18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="field" data-register="" hidden="">
+              <label for="confirmation">Confirm password</label>
+              <input
+                id="confirmation"
+                name="confirmation"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Re-enter your password"
+                minlength="6"
+                required=""
+                disabled=""
+              />
+              <small>
+                Use at least 6 characters. A longer, unique password is better.
+              </small>
+            </div>
+            <div class="form-options">
+              <span>Pick up where you left off.</span>
+              <button class="text-button" type="button" id="forgot-password">
+                Forgot password?
+              </button>
+            </div>
+            <p
+              id="auth-message"
+              class="message"
+              role="status"
+              aria-live="polite"
+              hidden=""
+            ></p>
+            <button class="button primary full" id="submit-auth" type="submit">
+              Sign in to your workspace
+            </button>
+          </form>
+          <div class="privacy-note">
+            <span class="privacy-symbol" aria-hidden="true">◇</span>
+            <p>
+              A space that’s yours.
+              <br />
+              <span>Your study material stays in your account.</span>
+            </p>
+          </div>
+        </div>
+        <footer class="auth-footer">
+          <span>Note2Learn · One idea at a time.</span>
+          <span>Built for curious minds.</span>
+        </footer>
+      </section>
+    </main>
+    <noscript>
+      <p class="noscript">
+        Please enable JavaScript to sign in. You can still
+        <a href="./blueprints.html">read the import guide</a>
+        .
+      </p>
+    </noscript>
+  </body>
+</html>
+

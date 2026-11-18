@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Import blueprints · Note2Learn</title>
+    <meta
+      name="description"
+      content="Prepare separate or combined question and answer PDFs for Note2Learn."
+    />
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/pages/blueprints.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
+  </head>
+  <body class="blueprints-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="public-header">
+      <a class="brand" href="./index.html">
+        <img src="./assets/mark.svg" width="36" height="36" alt="" />
+        Note2Learn
+        <span class="brand-dot">.</span>
+      </a>
+      <a class="button outline" href="./index.html">My workspace ↗</a>
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle=""
+        role="switch"
+        aria-checked="false"
+        aria-label="Dark mode"
+      >
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+          />
+        </svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+        </svg>
+        <span class="theme-track" aria-hidden="true"><span></span></span>
+      </button>
+    </header>
+    <main id="main" class="guide-main">
+      <div class="guide-heading">
+        <p class="eyebrow">A LITTLE STRUCTURE GOES A LONG WAY</p>
+        <h1>
+          Good material.
+          <br />
+          Ready to learn.
+        </h1>
+        <p class="muted">
+          Prepare your question bank with a clear, consistent format.
+          <br />
+          Keep the content. Give it a little structure.
+        </p>
+      </div>
+      <div class="guide-layout">
+        <aside class="guide-instructions">
+          <span class="edition-badge">BLUEPRINT v1</span>
+          <h2>
+            One question.
+            <br />
+            One clear answer.
+          </h2>
+          <ol>
+            <li>
+              <strong>Choose a format.</strong>
+              <p>Use one combined PDF, or a questions PDF and a separate answers PDF.</p>
+            </li>
+            <li>
+              <strong>Keep the identifiers.</strong>
+              <p>
+                Use Q1, Q2, and so on. In a separate answer file, use A1, A2 with the same
+                numbers. Use unique numbers throughout each bank.
+              </p>
+            </li>
+            <li>
+              <strong>Export as a text PDF.</strong>
+              <p>
+                Use a single column. Avoid scans, tables, diagrams, and repeated headers.
+                Text should be selectable.
+              </p>
+            </li>
+            <li>
+              <strong>Review before saving.</strong>
+              <p>
+                The future importer will preview extracted pairs for correction and
+                confirmation.
+              </p>
+            </li>
+          </ol>
+          <p class="guide-callout">
+            PDF uploading isn’t available in this release. These examples define the
+            initial format we’ll support.
+          </p>
+        </aside>
+        <section class="blueprint-panel" aria-labelledby="sample-title">
+          <div class="blueprint-toolbar">
+            <div class="field">
+              <label for="blueprint-format">Example format</label>
+              <select id="blueprint-format">
+                <option value="combined">Combined questions + answers</option>
+                <option value="questions">Separate file: questions</option>
+                <option value="answers">Separate file: answers</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <button id="copy-example" class="button outline" type="button">
+                Copy text
+              </button>
+              <button id="print-example" class="button primary" type="button">
+                Print / save PDF ↗
+              </button>
+            </div>
+          </div>
+          <p
+            class="message"
+            id="blueprint-message"
+            role="status"
+            aria-live="polite"
+            hidden=""
+          ></p>
+          <article class="sample-paper">
+            <div class="sample-paper-heading">
+              <span>NOTE2LEARN / SAMPLE MATERIAL</span>
+              <span id="sample-kind">COMBINED PDF</span>
+            </div>
+            <h2 id="sample-title">Web Technology · Question bank</h2>
+            <pre id="sample-content">
+Enable JavaScript to view and print the interactive examples. Follow the formatting guidance alongside this panel.</pre>
+            <div class="sample-footer">
+              Sample content for formatting only · Replace with your study material.
+            </div>
+          </article>
+        </section>
+      </div>
+      <section class="format-notes">
+        <h2>Keep the meaning. Keep the format.</h2>
+        <div class="notes-grid">
+          <div>
+            <h3>Questions with options</h3>
+            <p>
+              Label options A., B., C., D. Include the correct option letter in the
+              answer. Multiple correct options and automatically generated distractors are
+              outside the initial format.
+            </p>
+          </div>
+          <div>
+            <h3>Longer answers</h3>
+            <p>
+              Paragraphs can span multiple lines. Keep each answer beneath its label and
+              before the next question or answer entry.
+            </p>
+          </div>
+          <div>
+            <h3>Two separate files</h3>
+            <p>
+              Print “questions” and “answers” separately. Numbers must match even when the
+              order differs. Unmatched entries will require review.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="public-footer">
+      Note2Learn
+      <span>Your material. Your pace.</span>
+    </footer>
+  </body>
+</html>
+

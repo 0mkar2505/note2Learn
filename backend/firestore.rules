@@ -1,0 +1,336 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(data) {
+      return signedIn()
+        && data.userId == request.auth.uid;
+    }
+
+    function validCountChange(subjectId) {
+      let noteId = request.resource.data.lastNoteId;
+      let notePath = /databases/$(database)/documents/notes/$(noteId);
+      let wasAttached = exists(notePath)
+        && get(notePath).data.userId == request.auth.uid
+        && get(notePath).data.subjectId == subjectId;
+      let isAttached = existsAfter(notePath)
+        && getAfter(notePath).data.userId == request.auth.uid
+        && getAfter(notePath).data.subjectId == subjectId;
+      return wasAttached != isAttached
+        && request.resource.data.noteCount == resource.data.noteCount
+          + (isAttached ? 1 : 0) - (wasAttached ? 1 : 0);
+    }
+
+    function subjectOwnedAfter(subjectId) {
+      let subject = getAfter(/databases/$(database)/documents/subjects/$(subjectId)).data;
+      return owns(subject);
+    }
+
+    function countChanged(subjectId, noteId, delta) {
+      let subjectPath = /databases/$(database)/documents/subjects/$(subjectId);
+      let before = get(subjectPath).data;
+      let after = getAfter(subjectPath).data;
+      return owns(before)
+        && owns(after)
+        && after.noteCount == before.noteCount + delta
+        && after.lastNoteId == noteId;
+    }
+
+    function validFlashcardCountChange(subjectId) {
+      let cardId = request.resource.data.lastFlashcardId;
+      let cardPath = /databases/$(database)/documents/flashcards/$(cardId);
+      let wasAttached = exists(cardPath)
+        && get(cardPath).data.userId == request.auth.uid
+        && get(cardPath).data.subjectId == subjectId;
+      let isAttached = existsAfter(cardPath)
+        && getAfter(cardPath).data.userId == request.auth.uid
+        && getAfter(cardPath).data.subjectId == subjectId;
+      return wasAttached != isAttached
+        && request.resource.data.flashcardCount
+          == resource.data.get('flashcardCount', 0)
+            + (isAttached ? 1 : 0) - (wasAttached ? 1 : 0);
+    }
+
+    function flashcardCountChanged(subjectId, cardId, delta) {
+      let subjectPath = /databases/$(database)/documents/subjects/$(subjectId);
+      let before = get(subjectPath).data;
+      let after = getAfter(subjectPath).data;
+      return owns(before)
+        && owns(after)
+        && after.flashcardCount == before.get('flashcardCount', 0) + delta
+        && after.lastFlashcardId == cardId;
+    }
+
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null
+          && request.auth.uid == userId;
+      }
+
+      function validProfile() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+          'name',
+          'email',
+          'createdAt',
+          'updatedAt'
+        ])
+          && data.keys().hasOnly([
+            'name',
+            'email',
+            'createdAt',
+            'updatedAt'
+          ])
+          && data.name is string
+          && data.name.size() > 0
+          && data.name.size() <= 80
+          && data.email is string
+          && data.email == request.auth.token.email
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+      }
+      allow get: if isOwner();
+      allow create: if isOwner()
+        && validProfile()
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner()
+        && validProfile()
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /subjects/{subjectId} {
+      function validSubject() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+          'subjectName',
+          'normalizedName',
+          'description',
+          'userId',
+          'noteCount',
+          'lastNoteId',
+          'createdAt',
+          'updatedAt'
+        ])
+          && data.keys().hasOnly([
+            'subjectName',
+            'normalizedName',
+            'description',
+            'userId',
+            'noteCount',
+            'lastNoteId',
+            'flashcardCount',
+            'lastFlashcardId',
+            'createdAt',
+            'updatedAt'
+          ])
+          && owns(data)
+          && data.subjectName is string
+          && data.subjectName.size() > 0
+          && data.subjectName.size() <= 80
+          && data.normalizedName == data.subjectName.lower()
+          && data.description is string
+          && data.description.size() <= 500
+          && data.noteCount is int
+          && data.noteCount >= 0
+          && data.get('flashcardCount', 0) is int
+          && data.get('flashcardCount', 0) >= 0
+          && (
+            data.get('lastFlashcardId', null) == null
+            || (
+              data.lastFlashcardId is string
+              && data.lastFlashcardId.size() > 0
+              && data.lastFlashcardId.size() <= 128
+              && !data.lastFlashcardId.matches('.*[/].*')
+            )
+          )
+          && (
+            data.lastNoteId == null
+            || (
+              data.lastNoteId is string
+              && data.lastNoteId.size() > 0
+              && data.lastNoteId.size() <= 128
+              && !data.lastNoteId.matches('.*[/].*')
+            )
+          )
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+      }
+      allow read: if owns(resource.data);
+      allow create: if validSubject()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.noteCount == 0
+        && request.resource.data.lastNoteId == null
+        && request.resource.data.get('flashcardCount', 0) == 0
+        && request.resource.data.get('lastFlashcardId', null) == null;
+        
+      allow update: if owns(resource.data)
+        && validSubject()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'subjectName',
+            'normalizedName',
+            'description',
+            'updatedAt'
+          ]))
+          || (
+            request.resource.data.lastNoteId is string
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'noteCount',
+              'lastNoteId',
+              'updatedAt'
+            ])
+            && validCountChange(subjectId)
+          )
+          || (
+            request.resource.data.lastFlashcardId is string
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'flashcardCount',
+              'lastFlashcardId',
+              'updatedAt'
+            ])
+            && validFlashcardCountChange(subjectId)
+          )
+        );
+      allow delete: if owns(resource.data)
+        && resource.data.noteCount == 0
+        && resource.data.get('flashcardCount', 0) == 0;
+    }
+
+    match /notes/{noteId} {
+      function validNote() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+          'title',
+          'content',
+          'subjectId',
+          'userId',
+          'createdAt',
+          'updatedAt'
+        ])
+          && data.keys().hasOnly([
+            'title',
+            'content',
+            'subjectId',
+            'userId',
+            'createdAt',
+            'updatedAt'
+          ])
+          && owns(data)
+          && data.title is string
+          && data.title.size() > 0
+          && data.title.size() <= 200
+          && data.content is string
+          && data.content.size() > 0
+          && data.content.size() <= 60000
+          && data.subjectId is string
+          && data.subjectId.size() > 0
+          && data.subjectId.size() <= 128
+          && !data.subjectId.matches('.*[/].*')
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time
+          && subjectOwnedAfter(data.subjectId);
+      }
+      allow read: if owns(resource.data);
+      allow create: if validNote()
+        && request.resource.data.createdAt == request.time
+        && countChanged(request.resource.data.subjectId, noteId, 1);
+      allow update: if owns(resource.data)
+        && validNote()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          request.resource.data.subjectId == resource.data.subjectId
+          || (
+            countChanged(resource.data.subjectId, noteId, -1)
+            && countChanged(request.resource.data.subjectId, noteId, 1)
+          )
+        );
+      allow delete: if owns(resource.data)
+        && countChanged(resource.data.subjectId, noteId, -1);
+    }
+
+    match /flashcards/{cardId} {
+      function validFlashcard() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+            'question', 'answer', 'subjectId', 'userId', 'revisionStatus',
+            'reviewCount', 'lastReviewedAt', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'question', 'answer', 'subjectId', 'userId', 'revisionStatus',
+            'reviewCount', 'lastReviewedAt', 'createdAt', 'updatedAt'
+          ])
+          && owns(data)
+          && data.question is string
+          && data.question.size() > 0
+          && data.question.size() <= 2000
+          && data.answer is string
+          && data.answer.size() > 0
+          && data.answer.size() <= 10000
+          && data.subjectId is string
+          && data.subjectId.size() > 0
+          && data.subjectId.size() <= 128
+          && !data.subjectId.matches('.*[/].*')
+          && subjectOwnedAfter(data.subjectId)
+          && data.revisionStatus in ['new', 'known', 'revise', 'unknown']
+          && data.reviewCount is int
+          && data.reviewCount >= 0
+          && (
+            (data.reviewCount == 0
+              && data.revisionStatus == 'new'
+              && data.lastReviewedAt == null)
+            || (data.reviewCount > 0
+              && data.revisionStatus != 'new'
+              && data.lastReviewedAt is timestamp)
+          )
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+      }
+
+      allow read: if owns(resource.data);
+
+      allow create: if validFlashcard()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.revisionStatus == 'new'
+        && request.resource.data.reviewCount == 0
+        && request.resource.data.lastReviewedAt == null
+        && flashcardCountChanged(request.resource.data.subjectId, cardId, 1);
+
+      allow update: if owns(resource.data)
+        && validFlashcard()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'question', 'answer', 'subjectId', 'updatedAt'
+            ])
+            && (
+              request.resource.data.subjectId == resource.data.subjectId
+              || (
+                flashcardCountChanged(resource.data.subjectId, cardId, -1)
+                && flashcardCountChanged(request.resource.data.subjectId, cardId, 1)
+              )
+            )
+          )
+          || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'revisionStatus', 'reviewCount', 'lastReviewedAt', 'updatedAt'
+            ])
+            && request.resource.data.revisionStatus != 'new'
+            && request.resource.data.reviewCount == resource.data.reviewCount + 1
+            && request.resource.data.lastReviewedAt == request.time
+          )
+        );
+
+      allow delete: if owns(resource.data)
+        && flashcardCountChanged(resource.data.subjectId, cardId, -1);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

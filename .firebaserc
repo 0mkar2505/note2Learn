@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "note2learn-1827c"
+  },
+  "targets": {
+    "note2learn-1827c": {
+      "hosting": {
+        "website": [
+          "note2learn"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

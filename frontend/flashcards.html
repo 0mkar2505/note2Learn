@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flashcards · Note2Learn</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/pages/flashcards.js"></script>
+    <link rel="stylesheet" href="./css/flashcards.css" />
+    <link rel="stylesheet" href="./css/appearance.css" />
+  </head>
+  <body data-page="flashcards">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <section class="boot" id="boot" aria-live="polite">
+      <img src="./assets/mark.svg" width="48" height="48" alt="" />
+      <h1 id="boot-title">Opening flashcards…</h1>
+      <p id="boot-message" class="message" hidden=""></p>
+      <a href="./login.html">Go to sign in</a>
+    </section>
+    <div class="app-layout" id="workspace" hidden="">
+      <aside class="sidebar">
+        <a class="brand" href="./index.html">
+          <img src="./assets/mark.svg" width="36" height="36" alt="" />
+          Note2Learn
+          <span class="brand-dot">.</span>
+        </a>
+        <p class="nav-label">YOUR WORKSPACE</p>
+        <nav aria-label="Main navigation">
+          <a class="nav-link" href="./index.html">
+            <span aria-hidden="true">▦</span>
+            Home
+          </a>
+          <a class="nav-link" href="./subjects.html">
+            <span aria-hidden="true">◫</span>
+            Subjects
+          </a>
+          <a class="nav-link" href="./notes.html">
+            <span aria-hidden="true">▤</span>
+            Notes
+          </a>
+          <a class="nav-link active" href="./flashcards.html" aria-current="page">
+            <span aria-hidden="true">▱</span>
+            Flashcards
+          </a>
+          <a class="nav-link" href="./revision.html">
+            <span aria-hidden="true">↻</span>
+            Revision
+          </a>
+          <a class="nav-link" href="./blueprints.html">
+            <span aria-hidden="true">↳</span>
+            Import blueprints
+          </a>
+          <a class="nav-link" href="./profile.html">
+            <span aria-hidden="true">◉</span>
+            My profile
+          </a>
+        </nav>
+        <div class="sidebar-note">
+          <span class="eyebrow">A PLACE FOR EVERY IDEA</span>
+          <p>
+            Small steps.
+            <br />
+            Clearer thinking.
+          </p>
+          <span class="muted">Organize your material one subject at a time.</span>
+        </div>
+        <button class="sign-out" id="sign-out" type="button">
+          ↪
+          <span>Sign out</span>
+        </button>
+      </aside>
+      <div class="app-body">
+        <header class="workspace-header">
+          <span>
+            My workspace
+            <span class="header-divider">/</span>
+            <strong>Flashcards</strong>
+          </span>
+          <div class="account-chip">
+            <span class="status-pill" id="card-status">Connecting library…</span>
+            <button
+              type="button"
+              class="theme-toggle"
+              data-theme-toggle=""
+              role="switch"
+              aria-checked="false"
+              aria-label="Dark mode"
+            >
+              <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+              <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+              </svg>
+              <span class="theme-track" aria-hidden="true"><span></span></span>
+            </button>
+            <span class="avatar" id="avatar" aria-hidden="true">S</span>
+          </div>
+        </header>
+        <main class="workspace-main" id="main">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">SMALL CARDS. LASTING CONNECTIONS.</p>
+              <h1>A little recall goes a long way.</h1>
+              <p class="muted">Turn a question into something you remember.</p>
+            </div>
+            <button class="button primary" id="new-card" type="button" disabled="">
+              + New flashcard
+            </button>
+          </div>
+          <div class="library-intro">
+            <span class="intro-mark" aria-hidden="true">▱</span>
+            <p>
+              Your subjects are your decks.
+              <br />
+              <span>Add your own questions and answers, then practice at your pace.</span>
+            </p>
+            <a class="button outline" id="start-revision" href="./revision.html">
+              Start revision ↗
+            </a>
+          </div>
+          <p
+            class="message"
+            id="page-message"
+            role="status"
+            aria-live="polite"
+            hidden=""
+          ></p>
+          <div class="library-toolbar">
+            <div class="search-field">
+              <label class="sr-only" for="card-search">
+                Search questions and answers
+              </label>
+              <input
+                id="card-search"
+                type="search"
+                placeholder="Search questions and answers…"
+                autocomplete="off"
+              />
+            </div>
+            <div class="subject-filter">
+              <label class="sr-only" for="card-subject">
+                Filter flashcards by subject
+              </label>
+              <select id="card-subject">
+                <option value="">All subjects</option>
+              </select>
+            </div>
+            <span class="muted" id="card-count" aria-live="polite">Loading…</span>
+            <button class="button outline" id="refresh-cards" type="button">
+              Refresh
+            </button>
+          </div>
+          <div class="library-grid" id="card-list" aria-label="Your flashcards">
+            <p class="muted">Loading your flashcards…</p>
+          </div>
+          <p class="phase-note">
+            Questions and answers are saved to your account. Revision ratings are your own
+            assessment of what you remember.
+          </p>
+        </main>
+        <footer class="workspace-footer">
+          Note2Learn
+          <span>One idea at a time.</span>
+        </footer>
+      </div>
+    </div>
+    <dialog class="editor-dialog" id="card-editor" aria-labelledby="editor-title">
+      <form id="card-form">
+        <fieldset>
+          <div class="dialog-heading">
+            <p class="eyebrow">ONE QUESTION. ONE CLEAR ANSWER.</p>
+            <h2 id="editor-title">New flashcard</h2>
+          </div>
+          <div class="field">
+            <label for="card-question">Question / front</label>
+            <textarea
+              id="card-question"
+              name="question"
+              rows="3"
+              maxlength="2000"
+              placeholder="What would you like to remember?"
+              required=""
+            ></textarea>
+            <small>Up to 2,000 characters.</small>
+          </div>
+          <div class="field">
+            <label for="card-answer">Answer / back</label>
+            <textarea
+              id="card-answer"
+              name="answer"
+              rows="6"
+              maxlength="10000"
+              placeholder="Write a clear answer in your own words."
+              required=""
+            ></textarea>
+            <small>Up to 10,000 characters.</small>
+          </div>
+          <div class="field">
+            <label for="card-editor-subject">Subject</label>
+            <select id="card-editor-subject" name="subjectId" required="">
+              <option value="">Choose a subject</option>
+            </select>
+          </div>
+          <p
+            class="message"
+            id="card-message"
+            role="status"
+            aria-live="polite"
+            hidden=""
+          ></p>
+          <div class="dialog-actions">
+            <button class="button outline" id="cancel-card" type="button">Cancel</button>
+            <button class="button primary" type="submit">Save flashcard</button>
+          </div>
+        </fieldset>
+      </form>
+    </dialog>
+    <dialog
+      class="confirm-dialog"
+      id="delete-dialog"
+      aria-labelledby="delete-title"
+      aria-describedby="delete-description"
+    >
+      <p class="eyebrow">A MOMENT TO CHECK</p>
+      <h2 id="delete-title">Delete this flashcard?</h2>
+      <p id="delete-description"></p>
+      <p class="message" id="delete-message" role="status" hidden=""></p>
+      <div class="dialog-actions">
+        <button class="button outline" id="cancel-delete" type="button">Keep card</button>
+        <button class="button danger" id="confirm-delete" type="button">
+          Delete card
+        </button>
+      </div>
+    </dialog>
+    <noscript>
+      <p class="noscript">JavaScript is required for your private study material.</p>
+    </noscript>
+  </body>
+</html>
+

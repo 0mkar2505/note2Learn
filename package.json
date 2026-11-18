@@ -1,0 +1,20 @@
+{
+  "name": "note2learn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node backend/server.mjs",
+    "test": "node --experimental-vm-modules --test tests/*.test.js",
+    "test:rules": "npx --yes firebase-tools@15.36.0 emulators:exec --only firestore --config backend/firebase.emulators.json --project demo-note2learn \"node --test tests/firestore.rules-check.mjs\"",
+    "build:hosting": "node backend/prepare-hosting.mjs",
+    "deploy:hosting": "npx --yes firebase-tools@15.36.0 deploy --only hosting --project note2learn-1827c"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "12.19.0",
+    "jsdom": "^31.0.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7"
+  }
+}
