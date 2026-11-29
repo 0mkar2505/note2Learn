@@ -6,7 +6,12 @@ import {
 } from '../../../api/flashcards.js';
 import { library } from '../../../api/library.js';
 import { openPrivatePage } from '../shared/private-page.js';
-import { friendlyError, showMessage } from '../shared/ui.js';
+import {
+  bindSubjectLink,
+  fillSubjectOptions,
+  friendlyError,
+  showMessage
+} from '../shared/ui.js';
 
 const subjectFilter = document.querySelector('#revision-subject');
 const panel = document.querySelector('#revision-panel');
@@ -34,20 +39,7 @@ function render() {
   if (failed || !loaded.subjects || !loaded.cards) return;
   const previous = deck.find(card => card.id === currentId);
   const selected = requestedSubject || subjectFilter.value;
-  subjectFilter.replaceChildren();
-  const all = document.createElement('option');
-  all.value = '';
-  all.textContent = 'All subjects';
-  subjectFilter.append(all);
-  [...subjects]
-    .sort((a, b) => a.subjectName.localeCompare(b.subjectName))
-    .forEach(subject => {
-      const option = document.createElement('option');
-      option.value = subject.id;
-      option.textContent = subject.subjectName;
-      subjectFilter.append(option);
-    });
-  if (subjects.some(subject => subject.id === selected)) subjectFilter.value = selected;
+  fillSubjectOptions(subjectFilter, 'All subjects', subjects, selected);
   requestedSubject = '';
 
   deck = filterFlashcards(cards, '', subjectFilter.value).sort(
@@ -254,4 +246,9 @@ openPrivatePage(
     panel.hidden = true;
     statistics.hidden = true;
   }
+);
+
+bindSubjectLink(
+  document.querySelector('#pdf-import-link'),
+  document.querySelector('#revision-subject')
 );

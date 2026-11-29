@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plans · Note2Learn</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/pages/plans.js"></script>
+    <link rel="stylesheet" href="./css/workspace.css" />
+    <link rel="stylesheet" href="./css/plans.css" />
+  </head>
+  <body data-page="plans">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <section class="boot" id="boot" aria-live="polite">
+      <img src="./assets/mark.svg" width="48" height="48" alt="" />
+      <h1 id="boot-title">Opening your plan…</h1>
+      <p id="boot-message" class="message" hidden></p>
+      <a href="./login.html">Go to sign in</a>
+    </section>
+    <div class="app-layout" id="workspace" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="./workspace.html">
+          <img src="./assets/mark.svg" width="36" height="36" alt="" />
+          Note2Learn
+          <span class="brand-dot">.</span>
+        </a>
+        <p class="nav-label">YOUR WORKSPACE</p>
+        <nav aria-label="Main navigation">
+          <a class="nav-link" href="./workspace.html">
+            <span aria-hidden="true">▦</span>
+            Home
+          </a>
+          <a class="nav-link" href="./subjects.html">
+            <span aria-hidden="true">◫</span>
+            Subjects
+          </a>
+          <a class="nav-link" href="./notes.html">
+            <span aria-hidden="true">▤</span>
+            Notes
+          </a>
+          <a class="nav-link" href="./flashcards.html">
+            <span aria-hidden="true">▱</span>
+            Flashcards
+          </a>
+          <a class="nav-link" href="./revision.html">
+            <span aria-hidden="true">↻</span>
+            Revision
+          </a>
+          <a class="nav-link" href="./quiz.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="5" y="4" width="14" height="16" rx="2" />
+              <path d="m8 12 2 2 5-5" />
+            </svg>
+            Quizzes
+          </a>
+          <a class="nav-link active" href="./plans.html" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 20h16M7 16v-4m5 4V8m5 8V4" />
+            </svg>
+            Plans
+          </a>
+        </nav>
+        <button class="sign-out" id="sign-out" type="button">
+          ↪
+          <span>Sign out</span>
+        </button>
+      </aside>
+      <div class="app-body">
+        <header class="workspace-header">
+          <span>
+            My workspace
+            <span class="header-divider">/</span>
+            <strong>Plans</strong>
+          </span>
+          <div class="account-chip">
+            <button
+              type="button"
+              class="theme-toggle"
+              data-theme-toggle=""
+              role="switch"
+              aria-checked="false"
+              aria-label="Dark mode"
+            >
+              <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+              <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+              </svg>
+              <span class="theme-track" aria-hidden="true"><span></span></span>
+            </button>
+            <a
+              class="avatar"
+              id="avatar"
+              href="./profile.html"
+              aria-label="My profile"
+              title="My profile"
+              >S</a
+            >
+          </div>
+        </header>
+        <main class="workspace-main" id="main">
+          <header class="plans-header">
+            <div>
+              <h1>Plans</h1>
+              <p>Compare note limits, flashcard imports, and Groq tools.</p>
+            </div>
+            <p class="plan-status" id="plan-status" role="status">Checking your plan…</p>
+          </header>
+          <p id="page-message" class="message" role="status" hidden></p>
+          <div class="plans-grid">
+            <section class="plan-card" data-tier="free" aria-labelledby="free-heading">
+              <div class="plan-card-heading">
+                <h2 id="free-heading">Free</h2>
+                <span class="plan-badge" hidden>Current plan</span>
+              </div>
+              <p class="plan-description">For everyday notes and revision.</p>
+              <dl class="plan-limits">
+                <div>
+                  <dt>Characters per note</dt>
+                  <dd data-limit="noteCharacters"></dd>
+                </div>
+                <div>
+                  <dt>Flashcards per import</dt>
+                  <dd data-limit="flashcardsPerImport"></dd>
+                </div>
+              </dl>
+              <ul class="plan-features" role="list">
+                <li><span aria-hidden="true">✓</span> Notes, flashcards, and revision</li>
+                <li>
+                  <span aria-hidden="true">✓</span> PDF import for notes and flashcards
+                </li>
+                <li><span aria-hidden="true">✓</span> Groq cleanup · Format only</li>
+              </ul>
+            </section>
+            <section class="plan-card" data-tier="pro" aria-labelledby="pro-heading">
+              <div class="plan-card-heading">
+                <h2 id="pro-heading">Pro</h2>
+                <span class="plan-badge" hidden>Current plan</span>
+              </div>
+              <p class="plan-description">For larger imports and saved practice sets.</p>
+              <dl class="plan-limits">
+                <div>
+                  <dt>Characters per note</dt>
+                  <dd data-limit="noteCharacters"></dd>
+                </div>
+                <div>
+                  <dt>Flashcards per import</dt>
+                  <dd data-limit="flashcardsPerImport"></dd>
+                </div>
+              </dl>
+              <ul class="plan-features" role="list">
+                <li>
+                  <span aria-hidden="true">✓</span> Groq cleanup · Format and Clarify
+                </li>
+                <li><span aria-hidden="true">✓</span> Saved question banks</li>
+                <li><span aria-hidden="true">✓</span> Groq flashcard generation</li>
+              </ul>
+            </section>
+            <section class="plan-card" data-tier="max" aria-labelledby="max-heading">
+              <div class="plan-card-heading">
+                <h2 id="max-heading">Max</h2>
+                <span class="plan-badge" hidden>Current plan</span>
+              </div>
+              <p class="plan-description">For your largest notes and imports.</p>
+              <dl class="plan-limits">
+                <div>
+                  <dt>Characters per note</dt>
+                  <dd data-limit="noteCharacters"></dd>
+                </div>
+                <div>
+                  <dt>Flashcards per import</dt>
+                  <dd data-limit="flashcardsPerImport"></dd>
+                </div>
+              </dl>
+              <ul class="plan-features" role="list">
+                <li><span aria-hidden="true">✓</span> Groq cleanup · All three modes</li>
+                <li><span aria-hidden="true">✓</span> AI-added study context</li>
+                <li>
+                  <span aria-hidden="true">✓</span> Saved question banks and Groq
+                  flashcard generation
+                </li>
+              </ul>
+            </section>
+          </div>
+          <p class="plans-footnote">
+            Paid plans are assigned by the owner. Groq tools require a Groq-enabled
+            server.
+          </p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

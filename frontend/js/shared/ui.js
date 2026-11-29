@@ -4,12 +4,12 @@ export function showMessage(element, text, kind = 'error') {
   element.hidden = !text;
 }
 
-export function fadeIn(element) {
+export function fadeIn(element, duration = 180) {
   if (!element || typeof element.animate !== 'function') return;
   const view = element.ownerDocument.defaultView;
   if (view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   element.animate([{ opacity: 0 }, { opacity: 1 }], {
-    duration: 180,
+    duration,
     easing: 'ease-out'
   });
 }
@@ -42,4 +42,49 @@ export function friendlyError(error) {
     return 'The connection could not load. Check your internet connection and reload the page.';
   if (!error.code && error.message) return error.message;
   return 'Something went wrong. Please try again.';
+}
+
+export function element(document, tag, className, text) {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (text !== undefined) item.textContent = text;
+  return item;
+}
+
+export function fillOptions(select, placeholder, items, selected = select.value) {
+  select.replaceChildren();
+  for (const [value, label] of [
+    ['', placeholder],
+    ...items.map(item => [item.id, item.name])
+  ]) {
+    const option = select.ownerDocument.createElement('option');
+    option.textContent = label;
+    option.value = value;
+    select.append(option);
+  }
+  if (items.some(item => item.id === selected)) select.value = selected;
+}
+
+export function fillSubjectOptions(
+  select,
+  placeholder,
+  subjects,
+  selected = select.value
+) {
+  const sorted = [...subjects].sort((a, b) => a.subjectName.localeCompare(b.subjectName));
+  const items = sorted.map(subject => ({ id: subject.id, name: subject.subjectName }));
+  fillOptions(select, placeholder, items, selected);
+}
+
+export function bindSubjectLink(link, select) {
+  if (!link || !select) return;
+  const original = link.href;
+  function update() {
+    const url = new URL(original);
+    if (select.value) url.searchParams.set('subject', select.value);
+    link.href = url.href;
+  }
+  select.addEventListener('change', update);
+  link.addEventListener('click', update);
+  update();
 }

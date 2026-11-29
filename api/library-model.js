@@ -1,3 +1,5 @@
+import { planLimits } from './plan-limits.js';
+
 export function subjectInput(name, description = '') {
   const subjectName = name.trim().replace(/\s+/g, ' ');
   if (!subjectName || subjectName.length > 80)
@@ -14,8 +16,8 @@ export function subjectInput(name, description = '') {
 export function noteInput(title, content, subjectId) {
   if (!title.trim() || title.trim().length > 200)
     throw new Error('Use a title between 1 and 200 characters.');
-  if (!content.trim() || content.length > 60000)
-    throw new Error('Write some note content, up to 60,000 characters.');
+  if (!content.trim() || content.length > planLimits.max.noteCharacters)
+    throw new Error('Write some note content, up to 100,000 characters.');
   if (typeof subjectId !== 'string' || !subjectId || subjectId.includes('/'))
     throw new Error('Choose a subject for this note.');
   return { title: title.trim(), content, subjectId };

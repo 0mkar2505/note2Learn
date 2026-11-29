@@ -1,9 +1,11 @@
+import { billing } from '../../../api/billing.js';
+import { percentage, recentAttempts } from '../../../api/quizzes.js';
 import { library } from '../../../api/library.js';
 import { ensureProfile } from '../../../api/profile.js';
 import { orderByRecent } from '../../../api/library-model.js';
 import { revisionLabels, revisionSummary } from '../../../api/flashcards.js';
 import { openPrivatePage } from '../shared/private-page.js';
-import { friendlyError, showMessage } from '../shared/ui.js';
+import { element, friendlyError, showMessage } from '../shared/ui.js';
 
 let user;
 let subscriptions = [];
@@ -11,14 +13,11 @@ let generation = 0;
 let subjects = null;
 let notes = null;
 let cards = null;
+let banks = null;
+let attempts = null;
+let pro = null;
+let stopBanks = () => {};
 let failures = new Set();
-
-function element(tag, className, text) {
-  const item = document.createElement(tag);
-  if (className) item.className = className;
-  if (text !== undefined) item.textContent = text;
-  return item;
-}
 
 function dateLabel(timestamp) {
   const date = timestamp?.toDate?.();
@@ -38,6 +37,7 @@ function recentList(items, type) {
   if (items === null) {
     container.append(
       element(
+        document,
         'p',
         'home-empty muted',
         failures.has(type)
@@ -50,6 +50,7 @@ function recentList(items, type) {
   if (!items.length) {
     container.append(
       element(
+        document,
         'p',
         'home-empty muted',
         type === 'notes'
@@ -62,31 +63,102 @@ function recentList(items, type) {
   orderByRecent(items)
     .slice(0, 4)
     .forEach(item => {
-      const link = element('a', 'recent-card');
+      const link = element(document, 'a', 'recent-card');
       link.href =
         type === 'notes'
-          ? `./notes.html?note=${encodeURIComponent(item.id)}`
+          ? `./note.html?id=${encodeURIComponent(item.id)}`
           : `./revision.html?subject=${encodeURIComponent(item.subjectId)}&card=${encodeURIComponent(item.id)}`;
       const subject = subjects?.find(subject => subject.id === item.subjectId);
-      link.append(element('span', 'subject-tag', subject?.subjectName || 'Your library'));
-      link.append(element('h3', '', type === 'notes' ? item.title : item.question));
+      link.append(
+        element(document, 'span', 'subject-tag', subject?.subjectName || 'Your library')
+      );
+      link.append(
+        element(document, 'h3', '', type === 'notes' ? item.title : item.question)
+      );
       if (type === 'notes') {
-        link.append(element('p', 'recent-excerpt', item.content.slice(0, 180)));
+        link.append(element(document, 'p', 'recent-excerpt', item.content.slice(0, 180)));
       } else {
         link.append(
           element(
+            document,
             'p',
             'recent-excerpt',
             revisionLabels[item.revisionStatus] || revisionLabels.new
           )
         );
       }
-      link.append(element('span', 'recent-time', `Updated ${dateLabel(item.updatedAt)}`));
+      link.append(
+        element(document, 'span', 'recent-time', `Updated ${dateLabel(item.updatedAt)}`)
+      );
       container.append(link);
     });
 }
 
+function renderActivity() {
+  const recentBanks = document.querySelector('#recent-banks');
+  const recentScores = document.querySelector('#recent-attempts');
+  recentBanks.replaceChildren();
+  recentScores.replaceChildren();
+  document.querySelector('#bank-total').textContent =
+    pro === false ? 'Pro or Max' : (banks?.length ?? '—');
+  document.querySelector('#attempt-total').textContent = attempts?.length ?? '—';
+  if (banks?.length) {
+    const recent = [...banks].sort(
+      (a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0)
+    );
+    for (const bank of recent.slice(0, 4)) {
+      const card = element(document, 'a', 'recent-card');
+      card.href = './quiz.html?bank=' + encodeURIComponent(bank.id);
+      const label =
+        subjects?.find(subject => subject.id === bank.subjectId)?.subjectName ||
+        'Unassigned';
+      card.append(
+        element(document, 'span', 'subject-tag', label),
+        element(document, 'h3', '', bank.title)
+      );
+      recentBanks.append(card);
+    }
+  } else {
+    const text =
+      pro === false
+        ? 'Saved question banks are available with Pro or Max.'
+        : failures.has('banks')
+          ? 'Question banks could not be loaded.'
+          : banks
+            ? 'No saved question banks yet.'
+            : 'Loading question banks…';
+    recentBanks.append(element(document, 'p', 'home-empty muted', text));
+  }
+  if (attempts?.length) {
+    for (const attempt of recentAttempts(attempts).slice(0, 4)) {
+      const card = element(document, 'a', 'recent-card');
+      card.href = './quiz.html#attempt-' + encodeURIComponent(attempt.id);
+      const score =
+        attempt.correct +
+        '/' +
+        attempt.total +
+        ' · ' +
+        percentage(attempt.correct, attempt.total) +
+        '%';
+      card.append(
+        element(document, 'h3', '', attempt.bankTitle),
+        element(document, 'p', 'recent-excerpt', score),
+        element(document, 'span', 'recent-time', dateLabel(attempt.attemptedAt))
+      );
+      recentScores.append(card);
+    }
+  } else {
+    const text = failures.has('attempts')
+      ? 'Quiz results could not be loaded.'
+      : attempts
+        ? 'No quiz attempts yet.'
+        : 'Loading quiz results…';
+    recentScores.append(element(document, 'p', 'home-empty muted', text));
+  }
+}
+
 function render() {
+  renderActivity();
   document.querySelector('#subject-total').textContent =
     subjects === null ? '—' : subjects.length;
   document.querySelector('#note-total').textContent = notes === null ? '—' : notes.length;
@@ -109,10 +181,14 @@ function render() {
 function connect() {
   subscriptions.forEach(stop => stop());
   subscriptions = [];
+  stopBanks();
   const currentGeneration = ++generation;
   subjects = null;
   notes = null;
   cards = null;
+  banks = null;
+  attempts = null;
+  pro = null;
   failures = new Set();
   showMessage(document.querySelector('#page-message'), '');
   render();
@@ -120,7 +196,8 @@ function connect() {
   for (const [collection, key] of [
     ['subjects', 'subjects'],
     ['notes', 'notes'],
-    ['flashcards', 'cards']
+    ['flashcards', 'cards'],
+    ['quizAttempts', 'attempts']
   ]) {
     subscriptions.push(
       library.watch(
@@ -131,6 +208,7 @@ function connect() {
           if (key === 'subjects') subjects = items;
           if (key === 'notes') notes = items;
           if (key === 'cards') cards = items;
+          if (key === 'attempts') attempts = items;
           failures.delete(key);
           render();
         },
@@ -140,6 +218,7 @@ function connect() {
           if (key === 'subjects') subjects = null;
           if (key === 'notes') notes = null;
           if (key === 'cards') cards = null;
+          if (key === 'attempts') attempts = null;
           const text =
             error.code === 'permission-denied'
               ? 'Some study material is unavailable. Check that the latest Firestore rules have been published, then select Refresh.'
@@ -150,6 +229,46 @@ function connect() {
       )
     );
   }
+
+  subscriptions.push(
+    billing.watchSubscription(
+      user.uid,
+      (_subscription, allowed) => {
+        if (generation !== currentGeneration || pro === allowed) return;
+        stopBanks();
+        pro = allowed;
+        banks = null;
+        failures.delete('banks');
+        if (allowed) {
+          stopBanks = library.watch(
+            user.uid,
+            'questionBanks',
+            items => {
+              if (generation !== currentGeneration || !pro) return;
+              banks = items;
+              failures.delete('banks');
+              render();
+            },
+            () => {
+              if (generation !== currentGeneration || !pro) return;
+              banks = null;
+              failures.add('banks');
+              render();
+            }
+          );
+        }
+        render();
+      },
+      () => {
+        if (generation !== currentGeneration) return;
+        stopBanks();
+        pro = null;
+        banks = null;
+        failures.add('banks');
+        render();
+      }
+    )
+  );
 
   ensureProfile(user)
     .then(profile => {
@@ -179,16 +298,29 @@ openPrivatePage(
   },
   () => {
     generation++;
+    stopBanks();
     subscriptions.forEach(stop => stop());
     subscriptions = [];
     user = null;
     subjects = null;
     notes = null;
     cards = null;
+    banks = null;
+    attempts = null;
+    pro = null;
+    document.querySelector('#recent-banks').replaceChildren();
+    document.querySelector('#recent-attempts').replaceChildren();
     document.querySelector('#recent-notes').replaceChildren();
     document.querySelector('#recent-cards').replaceChildren();
     document.querySelector('#home-greeting').textContent = 'Your study space.';
-    for (const id of ['subject-total', 'note-total', 'card-total', 'review-total']) {
+    for (const id of [
+      'subject-total',
+      'note-total',
+      'card-total',
+      'review-total',
+      'bank-total',
+      'attempt-total'
+    ]) {
       document.querySelector(`#${id}`).textContent = '—';
     }
   }

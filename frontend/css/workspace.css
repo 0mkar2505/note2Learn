@@ -30,7 +30,7 @@
 
 .stat-card {
   padding: 23px;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 13px;
   color: var(--ink);
@@ -40,12 +40,12 @@
 }
 
 .stat-card:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
   text-decoration: none;
 }
 
 .stat-card strong {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font);
   font-size: 29px;
   font-weight: 600;
 }
@@ -74,13 +74,13 @@
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: var(--white);
+  background: var(--surface);
   color: var(--ink);
 }
 
 .recent-card:hover {
   text-decoration: none;
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 
 .recent-card h3 {
@@ -115,64 +115,6 @@
   margin: 0;
 }
 
-.profile-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 25px;
-  align-items: start;
-}
-
-.profile-summary {
-  padding: 30px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.profile-initial {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 23px;
-  background: var(--green);
-  color: var(--paper);
-  border-radius: 20px;
-  font-size: 27px;
-}
-
-.profile-summary h2 {
-  font-size: 24px;
-  overflow-wrap: anywhere;
-  margin-bottom: 9px;
-}
-
-.profile-summary p {
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-.profile-summary dl {
-  margin: 25px 0 0;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-
-.profile-summary dt {
-  font-size: 10px;
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-
-.profile-summary dd {
-  font-size: 12px;
-  margin: 0 0 20px;
-}
-
-.profile-form h2 {
-  font-size: 22px;
-}
-
 @media (max-width: 760px) {
   .home-toolbar {
     flex-direction: column;
@@ -188,8 +130,7 @@
     padding: 19px;
   }
 
-  .home-columns,
-  .profile-layout {
+  .home-columns {
     grid-template-columns: 1fr;
   }
 }

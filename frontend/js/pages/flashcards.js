@@ -5,8 +5,15 @@ import {
   revisionSummary
 } from '../../../api/flashcards.js';
 import { library } from '../../../api/library.js';
+import { fillFlashcardPrint, printStudyPdf } from '../shared/study-print.js';
 import { openPrivatePage } from '../shared/private-page.js';
-import { friendlyError, showMessage } from '../shared/ui.js';
+import {
+  bindSubjectLink,
+  element,
+  fillSubjectOptions,
+  friendlyError,
+  showMessage
+} from '../shared/ui.js';
 
 const list = document.querySelector('#card-list');
 const message = document.querySelector('#page-message');
@@ -30,28 +37,6 @@ let saving = false;
 let dirty = false;
 let requestedSubject = new URLSearchParams(location.search).get('subject') || '';
 
-function makeElement(tag, className, text) {
-  const item = document.createElement(tag);
-  if (className) item.className = className;
-  if (text !== undefined) item.textContent = text;
-  return item;
-}
-
-function fillSubjects(select, selected, placeholder) {
-  select.replaceChildren();
-  const first = makeElement('option', '', placeholder);
-  first.value = '';
-  select.append(first);
-  [...subjects]
-    .sort((a, b) => a.subjectName.localeCompare(b.subjectName))
-    .forEach(subject => {
-      const option = makeElement('option', '', subject.subjectName);
-      option.value = subject.id;
-      select.append(option);
-    });
-  if (subjects.some(subject => subject.id === selected)) select.value = selected;
-}
-
 function errorMessage(error) {
   if (error.code === 'permission-denied') {
     return 'Flashcard access is blocked. Publish the updated backend/firestore.rules in Firebase, then select Refresh.';
@@ -66,7 +51,12 @@ function render() {
   const status = document.querySelector('#card-status');
   status.textContent = 'Flashcards connected';
   status.dataset.connected = 'true';
-  fillSubjects(subjectFilter, requestedSubject || subjectFilter.value, 'All subjects');
+  fillSubjectOptions(
+    subjectFilter,
+    'All subjects',
+    subjects,
+    requestedSubject || subjectFilter.value
+  );
   requestedSubject = '';
   const selected = subjectFilter.value;
   const search = document.querySelector('#card-search').value;
@@ -81,17 +71,19 @@ function render() {
   list.replaceChildren();
 
   if (!filtered.length) {
-    const empty = makeElement('section', 'empty-library');
-    empty.append(makeElement('span', 'empty-symbol', '▱'));
+    const empty = element(document, 'section', 'empty-library');
+    empty.append(element(document, 'span', 'empty-symbol', '▱'));
     empty.append(
-      makeElement(
+      element(
+        document,
         'h2',
         '',
         search || selected ? 'No matching flashcards' : 'One question at a time.'
       )
     );
     empty.append(
-      makeElement(
+      element(
+        document,
         'p',
         'muted',
         subjects.length
@@ -100,7 +92,7 @@ function render() {
       )
     );
     if (!subjects.length) {
-      const link = makeElement('a', 'button primary', 'Create a subject ↗');
+      const link = element(document, 'a', 'button primary', 'Create a subject ↗');
       link.href = './subjects.html';
       empty.append(link);
     }
@@ -109,30 +101,43 @@ function render() {
   }
 
   filtered.forEach(card => {
-    const item = makeElement('article', 'library-card');
+    const item = element(document, 'article', 'library-card');
     const name =
       subjects.find(subject => subject.id === card.subjectId)?.subjectName ||
       'Unavailable subject';
-    item.append(makeElement('span', 'subject-tag', name));
-    item.append(makeElement('h2', 'card-question', card.question));
-    const details = makeElement('details', 'card-answer');
-    details.append(makeElement('summary', '', 'Show answer'));
-    details.append(makeElement('p', '', card.answer));
+    item.append(element(document, 'span', 'subject-tag', name));
+    item.append(element(document, 'h2', 'card-question', card.question));
+    const details = element(document, 'details', 'card-answer');
+    details.append(element(document, 'summary', '', 'Show answer'));
+    details.append(element(document, 'p', '', card.answer));
     item.append(details);
-    const footer = makeElement('div', 'library-card-footer');
+    const footer = element(document, 'div', 'library-card-footer');
     footer.append(
-      makeElement(
+      element(
+        document,
         'span',
         'revision-badge',
         revisionLabels[card.revisionStatus] || revisionLabels.new
       )
     );
-    const actions = makeElement('div', 'card-actions');
-    const edit = makeElement('button', 'small-action', 'Edit');
+    const actions = element(document, 'div', 'card-actions');
+    const edit = element(document, 'button', 'small-action', 'Edit');
     edit.type = 'button';
     edit.setAttribute('aria-label', `Edit ${card.question}`);
     edit.addEventListener('click', () => openEditor(card));
-    const remove = makeElement('button', 'small-action danger-text', 'Delete');
+    const print = element(document, 'button', 'small-action', 'Save as PDF');
+    print.type = 'button';
+    print.setAttribute('aria-label', `Save as PDF: ${card.question}`);
+    print.addEventListener('click', () => {
+      printStudyPdf(print, message, page =>
+        fillFlashcardPrint(page, {
+          subject: name,
+          question: card.question,
+          answer: card.answer
+        })
+      );
+    });
+    const remove = element(document, 'button', 'small-action danger-text', 'Delete');
     remove.type = 'button';
     remove.setAttribute('aria-label', `Delete ${card.question}`);
     remove.addEventListener('click', () => {
@@ -143,7 +148,7 @@ function render() {
       deleteDialog.showModal();
       document.querySelector('#cancel-delete').focus();
     });
-    actions.append(edit, remove);
+    actions.append(edit, print, remove);
     footer.append(actions);
     item.append(footer);
     list.append(item);
@@ -157,10 +162,11 @@ function openEditor(card = null) {
   form.reset();
   form.elements.question.value = card?.question || '';
   form.elements.answer.value = card?.answer || '';
-  fillSubjects(
+  fillSubjectOptions(
     form.elements.subjectId,
-    card?.subjectId || subjectFilter.value,
-    'Choose a subject'
+    'Choose a subject',
+    subjects,
+    card?.subjectId || subjectFilter.value
   );
   document.querySelector('#editor-title').textContent = card
     ? 'Edit flashcard'
@@ -266,7 +272,7 @@ function connect() {
   const status = document.querySelector('#card-status');
   status.textContent = 'Connecting flashcards…';
   status.dataset.connected = 'false';
-  list.replaceChildren(makeElement('p', 'muted', 'Loading your flashcards…'));
+  list.replaceChildren(element(document, 'p', 'muted', 'Loading your flashcards…'));
   showMessage(message, '');
   function fail(error) {
     if (generation !== currentGeneration) return;
@@ -327,4 +333,14 @@ openPrivatePage(
     deleteDialog.close();
     form.reset();
   }
+);
+
+bindSubjectLink(
+  document.querySelector('#pdf-import-link'),
+  document.querySelector('#card-subject')
+);
+
+bindSubjectLink(
+  document.querySelector('#generate-flashcards-link'),
+  document.querySelector('#card-subject')
 );

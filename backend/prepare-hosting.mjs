@@ -50,4 +50,23 @@ for (const file of await readdir(apiRoot, { withFileTypes: true })) {
   await cp(path.join(apiRoot, file.name), path.join(outputRoot, 'api', file.name));
 }
 
+const pdfRoot = path.join(projectRoot, 'node_modules', 'pdfjs-dist');
+const pdfOutput = path.join(outputRoot, 'vendor', 'pdfjs');
+await mkdir(pdfOutput, { recursive: true });
+for (const name of ['pdf.mjs', 'pdf.worker.mjs']) {
+  await cp(path.join(pdfRoot, 'legacy', 'build', name), path.join(pdfOutput, name));
+}
+for (const name of ['cmaps', 'standard_fonts']) {
+  await cp(path.join(pdfRoot, name), path.join(pdfOutput, name), { recursive: true });
+}
+await cp(path.join(pdfRoot, 'LICENSE'), path.join(pdfOutput, 'LICENSE'));
+
+const quillRoot = path.join(projectRoot, 'node_modules', 'quill');
+const quillOutput = path.join(outputRoot, 'vendor', 'quill');
+await mkdir(quillOutput, { recursive: true });
+for (const name of ['quill.js', 'quill.snow.css']) {
+  await cp(path.join(quillRoot, 'dist', name), path.join(quillOutput, name));
+}
+await cp(path.join(quillRoot, 'LICENSE'), path.join(quillOutput, 'LICENSE'));
+
 console.log('Hosting files prepared in dist. Source files are unchanged.');

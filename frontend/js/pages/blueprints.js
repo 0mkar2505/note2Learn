@@ -1,4 +1,5 @@
 import { blueprints } from '../import/blueprints.js';
+import { openPrintFrame } from '../shared/print-frame.js';
 import { showMessage } from '../shared/ui.js';
 const select = document.querySelector('#blueprint-format');
 const message = document.querySelector('#blueprint-message');
@@ -10,21 +11,10 @@ function render() {
   showMessage(message, '');
 }
 select.addEventListener('change', render);
-let printFrame;
-
 function printExample() {
-  if (printFrame) return;
   const example = blueprints[select.value];
   const button = document.querySelector('#print-example');
-  const frame = document.createElement('iframe');
-  printFrame = frame;
-  button.disabled = true;
-  frame.title = 'Printable blueprint';
-  frame.setAttribute('aria-hidden', 'true');
-  frame.tabIndex = -1;
-  frame.style.cssText =
-    'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;';
-  frame.srcdoc = `<!doctype html>
+  const source = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -41,43 +31,21 @@ function printExample() {
 <body><p></p><h1></h1><pre></pre></body>
 </html>`;
 
-  function cleanup() {
-    if (printFrame !== frame) return;
-    frame.remove();
-    printFrame = null;
-    button.disabled = false;
-    button.focus({ preventScroll: true });
-  }
-
-  frame.addEventListener(
-    'load',
-    () => {
-      try {
-        const page = frame.contentDocument;
-        page.title = example.title;
-        page.querySelector('p').textContent = example.label;
-        page.querySelector('h1').textContent = example.title;
-        page.querySelector('pre').textContent = example.text;
-        frame.contentWindow.addEventListener(
-          'afterprint',
-          () => {
-            window.setTimeout(cleanup, 0);
-          },
-          { once: true }
-        );
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
-      } catch {
-        cleanup();
-        showMessage(
-          message,
-          'The print preview could not open. Try again in Chrome or Edge.'
-        );
-      }
+  openPrintFrame(
+    button,
+    source,
+    page => {
+      page.title = example.title;
+      page.querySelector('p').textContent = example.label;
+      page.querySelector('h1').textContent = example.title;
+      page.querySelector('pre').textContent = example.text;
     },
-    { once: true }
+    () =>
+      showMessage(
+        message,
+        'The print preview could not open. Try again in Chrome or Edge.'
+      )
   );
-  document.body.append(frame);
 }
 
 document.querySelector('#print-example').addEventListener('click', printExample);

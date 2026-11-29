@@ -2,6 +2,8 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { configureGroqUsage } from './groq-usage.mjs';
+import { createGroqHandler } from './pdf-cleanup.mjs';
 
 const projectRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const frontendRoot = path.join(projectRoot, 'frontend');
@@ -9,13 +11,20 @@ const port = Number(process.env.PORT || 5173);
 
 const allowedPaths = [
   'index.html',
+  'workspace.html',
   'profile.html',
   'login.html',
   'subjects.html',
   'notes.html',
+  'note.html',
   'flashcards.html',
   'revision.html',
   'blueprints.html',
+  'pdf-import.html',
+  'plans.html',
+  'quiz.html',
+  'owner.html',
+  'admin-login.html',
   'assets',
   'css',
   'js',
@@ -29,7 +38,18 @@ const contentTypes = {
   '.svg': 'image/svg+xml'
 };
 
+const handleGroq = createGroqHandler({ recordUsage: configureGroqUsage() });
 const server = http.createServer(async (request, response) => {
+  const route = request.url.split('?')[0];
+  if (route === '/api/pdf-cleanup' || route === '/api/generate-flashcards') {
+    try {
+      await handleGroq(request, response, route === '/api/generate-flashcards' ? 'flashcards' : 'cleanup');
+    } catch {
+      response.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      response.end(JSON.stringify({ error: 'Could not read the Groq request.' }));
+    }
+    return;
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405).end('Method not allowed');
     return;
@@ -42,20 +62,33 @@ const server = http.createServer(async (request, response) => {
     const parts = relativePath.split(/[\\/]/);
     const extension = path.extname(relativePath);
 
-    const unsafePath = parts.some(part => part.startsWith('.') || part.includes(':'));
+    const pdfAsset = relativePath.match(
+      /^vendor\/pdfjs\/(pdf(?:\.worker)?\.mjs|cmaps\/[\w-]+\.bcmap|standard_fonts\/[\w.-]+\.(?:pfb|ttf))$/
+    );
+    const quillAsset = relativePath.match(/^vendor\/quill\/(quill\.js|quill\.snow\.css)$/);
+    const unsafePath = parts.some((part) => part.startsWith('.') || part.includes(':'));
 
     if (
       unsafePath ||
-      !allowedPaths.includes(parts[0]) ||
-      !contentTypes[extension] ||
+      (!pdfAsset && !quillAsset && (!allowedPaths.includes(parts[0]) || !contentTypes[extension])) ||
       (parts[0] === 'api' && extension !== '.js')
     ) {
       response.writeHead(404).end('Not found');
       return;
     }
 
-    const directory = parts[0] === 'api' ? projectRoot : frontendRoot;
-    const filePath = path.resolve(directory, relativePath);
+    const directory = pdfAsset
+      ? path.join(projectRoot, 'node_modules', 'pdfjs-dist')
+      : parts[0] === 'api'
+        ? projectRoot
+        : quillAsset
+          ? path.join(projectRoot, 'node_modules', 'quill', 'dist')
+          : frontendRoot;
+    const assetPath = pdfAsset?.[1];
+    const filePath = path.resolve(
+      directory,
+      assetPath ? (extension === '.mjs' ? 'legacy/build/' : '') + assetPath : quillAsset?.[1] || relativePath
+    );
 
     if (!filePath.startsWith(directory + path.sep) || !(await stat(filePath)).isFile()) {
       response.writeHead(404).end('Not found');
@@ -63,9 +96,12 @@ const server = http.createServer(async (request, response) => {
     }
 
     const body = await readFile(filePath);
+    const type =
+      contentTypes[extension] ||
+      (extension === '.mjs' ? 'text/javascript' : 'application/octet-stream');
 
     response.writeHead(200, {
-      'Content-Type': `${contentTypes[extension]}; charset=utf-8`,
+      'Content-Type': type,
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
     });
@@ -76,7 +112,7 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-server.on('error', error => {
+server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
     console.error(`Port ${port} is already in use. Stop the old preview first.`);
   } else {

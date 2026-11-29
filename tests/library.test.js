@@ -18,7 +18,7 @@ test('notes retain line breaks and reject blank content, oversized text, and mis
   assert.equal(noteInput('  Title ', content, 'subject-1').content, content);
   assert.throws(() => noteInput(' ', content, 'subject-1'));
   assert.throws(() => noteInput('Title', ' ', 'subject-1'));
-  assert.throws(() => noteInput('Title', 'x'.repeat(60001), 'subject-1'));
+  assert.throws(() => noteInput('Title', 'x'.repeat(100001), 'subject-1'));
   assert.throws(() => noteInput('Title', content, ''));
   assert.throws(() => noteInput('Title', content, 'subjects/1'));
 });

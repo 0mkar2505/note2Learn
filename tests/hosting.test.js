@@ -37,8 +37,20 @@ test('Hosting package keeps page assets and module imports together without publ
     ...(await files(path.join(projectRoot, 'frontend'))),
     ...(await files(path.join(projectRoot, 'api'))).map((file) => 'api/' + file)
   ];
-  assert.deepEqual(published.sort(), expected.sort());
+  const vendor = published.filter((file) => file.startsWith('vendor/'));
+  assert.ok(vendor.includes('vendor/quill/quill.js'));
+  assert.ok(vendor.includes('vendor/quill/quill.snow.css'));
+  assert.ok(vendor.includes('vendor/quill/LICENSE'));
+  assert.ok(vendor.includes('vendor/pdfjs/pdf.mjs'));
+  assert.ok(vendor.includes('vendor/pdfjs/pdf.worker.mjs'));
+  assert.ok(vendor.some((file) => file.startsWith('vendor/pdfjs/cmaps/')));
+  assert.ok(vendor.some((file) => file.startsWith('vendor/pdfjs/standard_fonts/')));
+  assert.deepEqual(
+    published.filter((file) => !vendor.includes(file)).sort(),
+    expected.sort()
+  );
   assert.ok(published.includes('index.html'));
+  assert.ok(published.includes('workspace.html'));
   assert.ok(published.includes('api/firebase.js'));
   assert.ok(!published.some((file) => /^(backend|tests|node_modules)\//.test(file)));
   assert.ok(!published.some((file) => /\.md$|\.rules$|package.*json$|^\./.test(file)));
@@ -49,11 +61,11 @@ test('Hosting package keeps page assets and module imports together without publ
     await access(path.join(outputRoot, decodeURIComponent(url.pathname)));
   }
 
-  for (const file of published) {
+  for (const file of expected) {
     const source = await readFile(path.join(outputRoot, file), 'utf8');
     if (file.endsWith('.js')) {
       for (const match of source.matchAll(
-        /(?:from\s*|import\s*\()\s*['"]([^'"]+)['"]/g
+        /(?:from\s+|import\s*\()\s*['"]([^'"]+)['"]/g
       )) {
         await check(match[1], file);
       }

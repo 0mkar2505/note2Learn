@@ -2,7 +2,11 @@ import { observeUser, logout } from '../../../api/auth.js';
 import { loadProfile } from '../../../api/profile.js';
 import { friendlyError, showMessage } from './ui.js';
 
-export function openPrivatePage(onReady, onLeave = () => {}) {
+export function openPrivatePage(
+  onReady,
+  onLeave = () => {},
+  signInPage = './login.html'
+) {
   const workspace = document.querySelector('#workspace');
   const boot = document.querySelector('#boot');
   let currentUser = null;
@@ -28,7 +32,7 @@ export function openPrivatePage(onReady, onLeave = () => {}) {
     if (leaving) return;
     hide();
     if (!user) {
-      window.location.replace('./login.html');
+      window.location.replace(signInPage);
       return;
     }
     const currentVersion = version;
@@ -82,7 +86,7 @@ export function openPrivatePage(onReady, onLeave = () => {}) {
     hide();
     try {
       await logout();
-      window.location.replace('./login.html');
+      window.location.replace(signInPage);
     } catch (error) {
       signingOut = false;
       showUser(currentUser);

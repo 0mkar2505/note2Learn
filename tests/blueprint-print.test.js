@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import { openPrintFrame } from '../frontend/js/shared/print-frame.js';
 import { blueprints } from '../frontend/js/import/blueprints.js';
 
 const source = (
@@ -23,6 +24,7 @@ function page(t, theme, fails = false) {
   const window = dom.window;
   window.localStorage.setItem('note2learn-theme', theme);
   window.blueprints = blueprints;
+  window.openPrintFrame = openPrintFrame;
   window.showMessage = (element, text) => {
     element.textContent = text;
   };

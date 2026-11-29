@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Owner dashboard · Note2Learn</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/pages/owner.js"></script>
+    <link rel="stylesheet" href="./css/workspace.css" />
+    <link rel="stylesheet" href="./css/owner.css" />
+  </head>
+  <body data-page="owner">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <section class="boot" id="boot" aria-live="polite">
+      <img src="./assets/mark.svg" width="48" height="48" alt="" />
+      <h1 id="boot-title">Checking owner access…</h1>
+      <p id="boot-message" class="message" hidden></p>
+      <a href="./admin-login.html">Admin sign in</a>
+    </section>
+    <div class="app-layout" id="workspace" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="./owner.html">
+          <img src="./assets/mark.svg" width="36" height="36" alt="" />
+          Note2Learn
+          <span class="brand-dot">.</span>
+        </a>
+        <nav id="owner-nav" aria-label="Admin navigation" hidden>
+          <button
+            type="button"
+            class="nav-link active"
+            aria-current="page"
+            data-owner-view="overview"
+            aria-controls="owner-overview"
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            class="nav-link"
+            data-owner-view="users"
+            aria-controls="owner-users"
+          >
+            Users &amp; subscriptions
+          </button>
+          <button
+            type="button"
+            class="nav-link"
+            data-owner-view="usage"
+            aria-controls="owner-usage"
+          >
+            API usage
+          </button>
+        </nav>
+        <button class="sign-out" id="sign-out" type="button">
+          ↪
+          <span>Sign out</span>
+        </button>
+      </aside>
+      <div class="app-body">
+        <header class="workspace-header">
+          <span>
+            Note2Learn
+            <span class="header-divider">/</span>
+            <strong>Owner dashboard</strong>
+          </span>
+          <div class="account-chip">
+            <button
+              type="button"
+              class="theme-toggle"
+              data-theme-toggle=""
+              role="switch"
+              aria-checked="false"
+              aria-label="Dark mode"
+            >
+              <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+              <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+              </svg>
+              <span class="theme-track" aria-hidden="true"><span></span></span>
+            </button>
+            <span class="avatar" id="avatar" aria-hidden="true">S</span>
+          </div>
+        </header>
+        <main class="workspace-main" id="main">
+          <div class="page-heading owner-heading">
+            <div>
+              <h1 id="owner-heading">Overview</h1>
+              <p id="owner-description" class="muted">
+                Account totals and API activity for the selected month.
+              </p>
+            </div>
+            <button id="refresh-report" class="button outline" type="button" hidden>
+              Refresh report
+            </button>
+          </div>
+          <p id="page-message" class="message" role="status" hidden></p>
+          <section id="owner-report" aria-label="Subscription and API report" hidden>
+            <section id="owner-overview" aria-label="Account summary">
+              <div class="home-statistics owner-statistics">
+                <div class="stat-card">
+                  <strong id="account-count"></strong><span>Known accounts</span>
+                </div>
+                <div class="stat-card">
+                  <strong id="active-pro-count"></strong><span>Active paid plans</span>
+                </div>
+                <div class="stat-card">
+                  <strong id="api-request-count"></strong
+                  ><span id="api-period">Groq requests</span>
+                </div>
+              </div>
+            </section>
+            <section
+              class="panel"
+              id="owner-users"
+              aria-labelledby="subscriptions-heading"
+              hidden
+            >
+              <div class="admin-panel-heading">
+                <h2 id="subscriptions-heading">Accounts</h2>
+                <button id="add-subscription" class="button outline" type="button">
+                  Add subscription
+                </button>
+              </div>
+              <p id="profiles-unavailable" class="muted" hidden>
+                Account profiles are unavailable. Publish the current Firestore rules to
+                show names and emails.
+              </p>
+              <div class="owner-account-layout">
+                <div class="owner-account-list">
+                  <p id="subscriptions-empty" hidden>No accounts yet.</p>
+                  <div class="report-table">
+                    <table aria-labelledby="subscriptions-heading">
+                      <thead>
+                        <tr>
+                          <th scope="col">Name</th>
+                          <th scope="col">Firebase UID</th>
+                          <th scope="col">Plan</th>
+                        </tr>
+                      </thead>
+                      <tbody id="subscription-rows"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="owner-account-side">
+                  <section
+                    id="account-details"
+                    aria-labelledby="account-heading"
+                    class="account-details"
+                    hidden
+                  >
+                    <div class="admin-panel-heading">
+                      <h3 id="account-heading" tabindex="-1">Account details</h3>
+                      <button id="close-account" class="button outline" type="button">
+                        Close details
+                      </button>
+                    </div>
+                    <dl id="account-fields"></dl>
+                    <div id="account-actions" class="card-actions"></div>
+                  </section>
+                  <form
+                    id="subscription-form"
+                    aria-labelledby="subscription-heading"
+                    hidden
+                  >
+                    <h3 id="subscription-heading">Add subscription</h3>
+                    <fieldset id="subscription-fields" class="subscription-fields">
+                      <div class="field">
+                        <label for="subscription-uid">Firebase User UID</label>
+                        <input
+                          id="subscription-uid"
+                          name="uid"
+                          maxlength="128"
+                          required
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="subscription-email">Email (optional)</label>
+                        <input
+                          id="subscription-email"
+                          name="email"
+                          type="email"
+                          maxlength="254"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="subscription-plan">Plan</label>
+                        <select id="subscription-plan" name="plan">
+                          <option value="pro">Pro</option>
+                          <option value="max">Max</option>
+                          <option value="free" hidden disabled>Free</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="subscription-status">Status</label>
+                        <select id="subscription-status" name="status">
+                          <option value="active">Active</option>
+                          <option value="inactive">Inactive</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="subscription-end">Access until (local time)</label>
+                        <input
+                          id="subscription-end"
+                          name="accessUntil"
+                          type="datetime-local"
+                          required
+                        />
+                      </div>
+                      <div class="subscription-actions">
+                        <button class="button primary" type="submit">
+                          Save subscription
+                        </button>
+                        <button
+                          class="button outline"
+                          type="button"
+                          id="cancel-subscription"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </fieldset>
+                    <p id="subscription-message" class="message" role="status" hidden></p>
+                  </form>
+                </div>
+              </div>
+            </section>
+            <section
+              class="panel"
+              id="owner-usage"
+              aria-labelledby="usage-heading"
+              hidden
+            >
+              <div class="admin-panel-heading">
+                <h2 id="usage-heading">Groq usage by account</h2>
+                <div class="field usage-month-field">
+                  <label for="usage-month">Month</label>
+                  <input id="usage-month" type="month" required />
+                </div>
+              </div>
+              <p id="usage-totals" class="muted" role="status" hidden></p>
+              <p id="usage-empty" hidden>No Groq usage recorded for this month.</p>
+              <div class="report-table">
+                <table aria-labelledby="usage-heading">
+                  <thead>
+                    <tr>
+                      <th scope="col">Account</th>
+                      <th scope="col">Operation</th>
+                      <th scope="col">Requests</th>
+                      <th scope="col">Tokens</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usage-rows"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

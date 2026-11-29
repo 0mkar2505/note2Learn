@@ -1,0 +1,123 @@
+.profile-card {
+  max-width: 60rem;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 8px 26px var(--shadow);
+}
+
+.profile-card-heading,
+.profile-layout,
+.profile-actions {
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.profile-card-heading {
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-card-heading h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.profile-fields .field input:not(:read-only) {
+  background: var(--paper);
+}
+
+.profile-summary {
+  min-width: 0;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: clamp(1rem, 3vw, 2rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.profile-initial {
+  display: grid;
+  place-items: center;
+  width: 6.25rem;
+  height: 6.25rem;
+  margin: 0 auto 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.profile-summary h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.profile-summary p,
+.profile-summary dt,
+.profile-actions p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.profile-summary p,
+.profile-actions p {
+  margin: 0;
+}
+
+.profile-summary dl {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  text-align: start;
+}
+
+.profile-summary dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+}
+
+.profile-summary dd {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.profile-actions,
+.profile-actions div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.profile-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+
+.profile-actions p {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 880px) {
+  .profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-summary {
+    grid-row: 1;
+    border-inline-start: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 1rem;
+  }
+}

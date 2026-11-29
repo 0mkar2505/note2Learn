@@ -62,8 +62,17 @@ async function page(t, name, fixtures = {}) {
       ready({ uid: 'alice' });
     }
   };
+  const navigations = [];
   const context = vm.createContext({
-    window,
+    window: {
+      sessionStorage: window.sessionStorage,
+      confirm: window.confirm,
+      addEventListener: window.addEventListener.bind(window),
+      location: {
+        assign: path => navigations.push(path),
+        replace: path => navigations.push(path)
+      }
+    },
     document,
     URLSearchParams,
     location: window.location,
@@ -102,6 +111,7 @@ async function page(t, name, fixtures = {}) {
     document,
     window,
     calls,
+    navigations,
     watchers,
     errors,
     library,
@@ -110,7 +120,7 @@ async function page(t, name, fixtures = {}) {
   };
 }
 
-test('notes render hostile-looking content as text, open full content, search, and filter', async t => {
+test('notes render hostile-looking content as text, link to the reader, search, and filter', async t => {
   const app = await page(t, 'notes', {
     subjects: [
       { id: 'web', subjectName: 'Web', noteCount: 1 },
@@ -136,12 +146,10 @@ test('notes render hostile-looking content as text, open full content, search, a
   assert.equal(app.document.querySelectorAll('.library-card').length, 2);
   assert.equal(app.document.querySelector('#library-list script'), null);
   assert.equal(app.document.querySelector('#library-list img'), null);
-  [...app.document.querySelectorAll('.note-title')]
-    .find(button => button.textContent.includes('<script>'))
-    .click();
-  assert.equal(app.document.querySelector('#note-dialog').open, true);
-  assert.match(app.document.querySelector('#view-content').textContent, /<img/);
-  assert.equal(app.document.querySelector('#view-content img'), null);
+  const note = [...app.document.querySelectorAll('.note-title')].find(link =>
+    link.textContent.includes('<script>')
+  );
+  assert.match(note.href, /note\.html\?id=one$/);
   app.input('#library-search', 'deep searchable');
   assert.equal(app.document.querySelectorAll('.library-card').length, 1);
   app.input('#library-search', '');
@@ -152,41 +160,26 @@ test('notes render hostile-looking content as text, open full content, search, a
   assert.equal(app.document.querySelector('.note-title').textContent, 'Threads');
 });
 
-test('new note submission uses the signed-in owner and chosen subject; failures preserve typed text', async t => {
+test('New note passes its title and subject to the full editor without saving', async t => {
   const app = await page(t, 'notes', {
     subjects: [{ id: 'web', subjectName: 'Web', noteCount: 0 }]
   });
   app.document.querySelector('#new-item').click();
   assert.equal(app.document.querySelector('#editor-dialog').open, true);
+  assert.equal(app.document.querySelector('#note-content'), null);
   app.input('#note-title', 'HTTP');
-  app.input('#note-content', 'Line 1\nLine 2');
   app.input('#note-subject', 'web');
-  app.library.saveNote = async (...args) => {
-    app.calls.push(['saveNote', ...args]);
-    throw new Error('Connection failed');
-  };
   app.document
     .querySelector('#editor-form')
     .dispatchEvent(new app.window.Event('submit', { bubbles: true, cancelable: true }));
   await tick();
-  assert.equal(app.calls[0][1], 'alice');
-  assert.equal(app.calls[0][2].subjectId, 'web');
-  assert.equal(app.document.querySelector('#note-content').value, 'Line 1\nLine 2');
-  assert.equal(app.document.querySelector('#editor-dialog').open, true);
-  assert.match(
-    app.document.querySelector('#editor-message').textContent,
-    /Connection failed/
-  );
-  assert.equal(app.document.querySelector('fieldset').disabled, false);
-  app.library.saveNote = async (...args) => {
-    app.calls.push(['saveNote', ...args]);
-  };
-  app.document
-    .querySelector('#editor-form')
-    .dispatchEvent(new app.window.Event('submit', { bubbles: true, cancelable: true }));
-  await tick();
-  assert.equal(app.document.querySelector('#editor-dialog').open, false);
-  assert.match(app.document.querySelector('#page-message').textContent, /Note saved/);
+  assert.equal(app.calls.length, 0);
+  assert.deepEqual(app.navigations, ['./note.html?new=1']);
+  assert.deepEqual(JSON.parse(app.window.sessionStorage.getItem('note2learn-new-note')), {
+    uid: 'alice',
+    title: 'HTTP',
+    subjectId: 'web'
+  });
 });
 
 test('subject deletion is blocked while nonempty and otherwise requires confirmation', async t => {
@@ -248,7 +241,7 @@ test('permission failures stay visible when another subscription delivers, and l
   assert.equal(app.document.querySelector('#library-list').children.length, 0);
 });
 
-test('a recent-note link opens the selected note after its library loads', async t => {
+test('a legacy recent-note link redirects to the full reader', async t => {
   const app = await page(t, 'notes', {
     url: 'http://localhost/notes.html?note=selected',
     subjects: [{ id: 'web', subjectName: 'Web', noteCount: 1 }],
@@ -262,10 +255,5 @@ test('a recent-note link opens the selected note after its library loads', async
       }
     ]
   });
-  assert.equal(app.document.querySelector('#note-dialog').open, true);
-  assert.equal(app.document.querySelector('#view-title').textContent, 'Selected note');
-  assert.equal(
-    app.document.querySelector('#view-content').textContent,
-    'The complete selected content.'
-  );
+  assert.deepEqual(app.navigations, ['./note.html?id=selected']);
 });

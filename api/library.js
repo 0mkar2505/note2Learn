@@ -1,3 +1,4 @@
+import { validatedNoteContent } from './note-format.js';
 import { getServices } from './firebase.js';
 import { noteInput, subjectInput } from './library-model.js';
 
@@ -81,8 +82,17 @@ export function createLibraryRepository(provideServices = getServices) {
     });
   }
 
+  async function readNote(userId, id) {
+    if (!id || id.includes('/')) throw new Error('Invalid note link.');
+    const { db, storeSDK: sdk } = await provideServices();
+    const snapshot = await sdk.getDocFromServer(sdk.doc(db, 'notes', id));
+    return requireOwned(snapshot, userId, 'Note');
+  }
+
   async function saveNote(userId, values, id = null) {
     const input = noteInput(values.title, values.content, values.subjectId);
+    const richContent = validatedNoteContent(input.content, values.richContent);
+    if (richContent) input.richContent = richContent;
     const { db, storeSDK: sdk } = await provideServices();
     const noteRef = id ? sdk.doc(db, 'notes', id) : sdk.doc(sdk.collection(db, 'notes'));
     await sdk.runTransaction(db, async transaction => {
@@ -116,6 +126,9 @@ export function createLibraryRepository(provideServices = getServices) {
       if (previous) {
         transaction.update(noteRef, {
           ...input,
+          ...(!richContent && previous.richContent !== undefined
+            ? { richContent: sdk.deleteField() }
+            : {}),
           updatedAt: sdk.serverTimestamp()
         });
       } else {
@@ -179,7 +192,7 @@ export function createLibraryRepository(provideServices = getServices) {
     };
   }
 
-  return { saveSubject, deleteSubject, saveNote, deleteNote, watch };
+  return { saveSubject, deleteSubject, readNote, saveNote, deleteNote, watch };
 }
 
 export const library = createLibraryRepository();

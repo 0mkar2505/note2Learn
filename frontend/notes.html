@@ -6,28 +6,28 @@
     <title>Notes · Note2Learn</title>
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script type="module" src="./js/pages/library.js"></script>
-    <link rel="stylesheet" href="./css/appearance.css" />
   </head>
   <body data-page="notes">
     <a class="skip-link" href="#main">Skip to content</a>
     <section class="boot" id="boot" aria-live="polite">
       <img src="./assets/mark.svg" width="48" height="48" alt="" />
       <h1 id="boot-title">Opening your notes…</h1>
-      <p id="boot-message" class="message" hidden=""></p>
+      <p id="boot-message" class="message" hidden></p>
       <a href="./login.html">Go to sign in</a>
     </section>
-    <div class="app-layout" id="workspace" hidden="">
+    <div class="app-layout" id="workspace" hidden>
       <aside class="sidebar">
-        <a class="brand" href="./index.html">
+        <a class="brand" href="./workspace.html">
           <img src="./assets/mark.svg" width="36" height="36" alt="" />
           Note2Learn
           <span class="brand-dot">.</span>
         </a>
         <p class="nav-label">YOUR WORKSPACE</p>
         <nav aria-label="Main navigation">
-          <a class="nav-link" href="./index.html">
+          <a class="nav-link" href="./workspace.html">
             <span aria-hidden="true">▦</span>
             Home
           </a>
@@ -47,24 +47,20 @@
             <span aria-hidden="true">↻</span>
             Revision
           </a>
-          <a class="nav-link" href="./blueprints.html">
-            <span aria-hidden="true">↳</span>
-            Import blueprints
+          <a class="nav-link" href="./quiz.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="5" y="4" width="14" height="16" rx="2" />
+              <path d="m8 12 2 2 5-5" />
+            </svg>
+            Quizzes
           </a>
-          <a class="nav-link" href="./profile.html">
-            <span aria-hidden="true">◉</span>
-            My profile
+          <a class="nav-link" href="./plans.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 20h16M7 16v-4m5 4V8m5 8V4" />
+            </svg>
+            Plans
           </a>
         </nav>
-        <div class="sidebar-note">
-          <span class="eyebrow">SAVE THE SPARK</span>
-          <p>
-            From a thought
-            <br />
-            to understanding.
-          </p>
-          <span class="muted">Your notes, together in one quiet space.</span>
-        </div>
         <button class="sign-out" id="sign-out" type="button">
           ↪
           <span>Sign out</span>
@@ -98,7 +94,14 @@
               </svg>
               <span class="theme-track" aria-hidden="true"><span></span></span>
             </button>
-            <span class="avatar" id="avatar" aria-hidden="true">S</span>
+            <a
+              class="avatar"
+              id="avatar"
+              href="./profile.html"
+              aria-label="My profile"
+              title="My profile"
+              >S</a
+            >
           </div>
         </header>
         <main class="workspace-main" id="main">
@@ -108,7 +111,7 @@
               <h1>A space for your ideas.</h1>
               <p class="muted">Keep the details. Find the connections.</p>
             </div>
-            <button id="new-item" class="button primary" type="button" disabled="">
+            <button id="new-item" class="button primary" type="button" disabled>
               + New note
             </button>
           </div>
@@ -117,9 +120,15 @@
             id="page-message"
             role="status"
             aria-live="polite"
-            hidden=""
+            hidden
           ></p>
           <div class="library-toolbar">
+            <a
+              class="button outline"
+              id="pdf-import-link"
+              href="./pdf-import.html?mode=notes"
+              >Import PDF as note</a
+            >
             <div class="search-field">
               <label class="sr-only" for="library-search">
                 Search note titles and content
@@ -142,16 +151,11 @@
               Refresh
             </button>
           </div>
-          <div
-            class="library-grid notes-grid-layout"
-            id="library-list"
-            aria-label="Your notes"
-          >
+          <div class="library-grid" id="library-list" aria-label="Your notes">
             <p class="muted">Loading your material…</p>
           </div>
           <p class="phase-note">
-            Search covers the titles and full text of your loaded notes. Notes are saved
-            as plain text, with your original line breaks.
+            Search covers the titles and full text of your loaded notes.
           </p>
         </main>
         <footer class="workspace-footer">
@@ -178,57 +182,30 @@
               name="title"
               maxlength="200"
               placeholder="Give this idea a name"
-              required=""
+              required
             />
           </div>
           <div class="field">
             <label for="note-subject">Subject</label>
-            <select id="note-subject" name="subjectId" required="">
+            <select id="note-subject" name="subjectId" required>
               <option value="">Choose a subject</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="note-content">Your note</label>
-            <textarea
-              id="note-content"
-              name="content"
-              rows="12"
-              maxlength="60000"
-              placeholder="Start with what you understand. Build from there."
-              required=""
-            ></textarea>
-            <small>
-              Plain text · Up to 60,000 characters · Saves when you choose Save note.
-            </small>
           </div>
           <p
             id="editor-message"
             class="message"
             role="status"
             aria-live="polite"
-            hidden=""
+            hidden
           ></p>
           <div class="dialog-actions">
             <button class="button outline" id="cancel-editor" type="button">
               Cancel
             </button>
-            <button class="button primary" type="submit">Save note</button>
+            <button class="button primary" type="submit">Create note</button>
           </div>
         </fieldset>
       </form>
-    </dialog>
-    <dialog id="note-dialog" class="note-viewer" aria-labelledby="view-title">
-      <div class="reader-topline">
-        <span class="subject-tag" id="view-subject"></span>
-        <button class="small-action" id="close-note" type="button">Close ✕</button>
-      </div>
-      <h2 id="view-title"></h2>
-      <div id="view-content" class="note-body"></div>
-      <div class="dialog-actions">
-        <button class="button primary" id="edit-viewed-note" type="button">
-          Edit note
-        </button>
-      </div>
     </dialog>
     <dialog
       id="delete-dialog"
@@ -239,7 +216,7 @@
       <p class="eyebrow">A MOMENT TO CHECK</p>
       <h2 id="delete-title">Delete this note?</h2>
       <p id="delete-description"></p>
-      <p id="delete-message" class="message" role="status" hidden=""></p>
+      <p id="delete-message" class="message" role="status" hidden></p>
       <div class="dialog-actions">
         <button class="button outline" id="cancel-delete" type="button">Keep note</button>
         <button class="button danger" id="confirm-delete" type="button">
@@ -252,4 +229,3 @@
     </noscript>
   </body>
 </html>
-

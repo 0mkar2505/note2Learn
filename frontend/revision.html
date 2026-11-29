@@ -6,29 +6,29 @@
     <title>Revision · Note2Learn</title>
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script type="module" src="./js/pages/revision.js"></script>
     <link rel="stylesheet" href="./css/flashcards.css" />
-    <link rel="stylesheet" href="./css/appearance.css" />
   </head>
   <body data-page="revision">
     <a class="skip-link" href="#main">Skip to content</a>
     <section class="boot" id="boot" aria-live="polite">
       <img src="./assets/mark.svg" width="48" height="48" alt="" />
       <h1 id="boot-title">Opening revision…</h1>
-      <p id="boot-message" class="message" hidden=""></p>
+      <p id="boot-message" class="message" hidden></p>
       <a href="./login.html">Go to sign in</a>
     </section>
-    <div class="app-layout" id="workspace" hidden="">
+    <div class="app-layout" id="workspace" hidden>
       <aside class="sidebar">
-        <a class="brand" href="./index.html">
+        <a class="brand" href="./workspace.html">
           <img src="./assets/mark.svg" width="36" height="36" alt="" />
           Note2Learn
           <span class="brand-dot">.</span>
         </a>
         <p class="nav-label">YOUR WORKSPACE</p>
         <nav aria-label="Main navigation">
-          <a class="nav-link" href="./index.html">
+          <a class="nav-link" href="./workspace.html">
             <span aria-hidden="true">▦</span>
             Home
           </a>
@@ -48,24 +48,20 @@
             <span aria-hidden="true">↻</span>
             Revision
           </a>
-          <a class="nav-link" href="./blueprints.html">
-            <span aria-hidden="true">↳</span>
-            Import blueprints
+          <a class="nav-link" href="./quiz.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="5" y="4" width="14" height="16" rx="2" />
+              <path d="m8 12 2 2 5-5" />
+            </svg>
+            Quizzes
           </a>
-          <a class="nav-link" href="./profile.html">
-            <span aria-hidden="true">◉</span>
-            My profile
+          <a class="nav-link" href="./plans.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 20h16M7 16v-4m5 4V8m5 8V4" />
+            </svg>
+            Plans
           </a>
         </nav>
-        <div class="sidebar-note">
-          <span class="eyebrow">A PLACE FOR EVERY IDEA</span>
-          <p>
-            Small steps.
-            <br />
-            Clearer thinking.
-          </p>
-          <span class="muted">Organize your material one subject at a time.</span>
-        </div>
         <button class="sign-out" id="sign-out" type="button">
           ↪
           <span>Sign out</span>
@@ -99,7 +95,14 @@
               </svg>
               <span class="theme-track" aria-hidden="true"><span></span></span>
             </button>
-            <span class="avatar" id="avatar" aria-hidden="true">S</span>
+            <a
+              class="avatar"
+              id="avatar"
+              href="./profile.html"
+              aria-label="My profile"
+              title="My profile"
+              >S</a
+            >
           </div>
         </header>
         <main class="workspace-main" id="main">
@@ -114,6 +117,12 @@
             <a class="button outline" href="./flashcards.html">Manage flashcards ↗</a>
           </div>
           <div class="library-toolbar">
+            <a
+              class="button outline"
+              id="pdf-import-link"
+              href="./pdf-import.html?from=revision"
+              >Import flashcards from PDF</a
+            >
             <div class="subject-filter">
               <label class="sr-only" for="revision-subject">
                 Choose a revision subject
@@ -131,13 +140,13 @@
             id="page-message"
             role="status"
             aria-live="polite"
-            hidden=""
+            hidden
           ></p>
           <section
             class="revision-statistics"
             id="revision-statistics"
             aria-label="Saved revision progress"
-            hidden=""
+            hidden
           >
             <div class="revision-progress-row">
               <label for="revision-progress" id="progress-label">Loading progress…</label>
@@ -166,7 +175,7 @@
             class="revision-panel"
             id="revision-panel"
             aria-label="Flashcard revision"
-            hidden=""
+            hidden
           >
             <div class="revision-topline">
               <span class="subject-tag" id="revision-subject-name"></span>
@@ -200,7 +209,7 @@
                   class="button rating-known"
                   data-rating="known"
                   type="button"
-                  disabled=""
+                  disabled
                 >
                   Know it
                 </button>
@@ -208,7 +217,7 @@
                   class="button rating-revise"
                   data-rating="revise"
                   type="button"
-                  disabled=""
+                  disabled
                 >
                   Needs revision
                 </button>
@@ -216,7 +225,7 @@
                   class="button rating-unknown"
                   data-rating="unknown"
                   type="button"
-                  disabled=""
+                  disabled
                 >
                   Don’t know
                 </button>
@@ -228,7 +237,7 @@
               </button>
             </div>
           </section>
-          <section class="empty-library" id="revision-empty" hidden="">
+          <section class="empty-library" id="revision-empty" hidden>
             <span class="empty-symbol" aria-hidden="true">▱</span>
             <h2>Your next question is waiting.</h2>
             <p class="muted">
@@ -253,4 +262,3 @@
     </noscript>
   </body>
 </html>
-

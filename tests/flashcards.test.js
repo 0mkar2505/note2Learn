@@ -4,6 +4,10 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import * as cardModule from '../api/flashcards.js';
+import {
+  fillFlashcardPrint,
+  studyPrintSource
+} from '../frontend/js/shared/study-print.js';
 import * as ui from '../frontend/js/shared/ui.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -29,6 +33,7 @@ async function page(t, name, cards, query = '') {
   };
   window.confirm = () => true;
   const calls = [];
+  let printed;
   const watchers = {};
   const flashcards = {
     async save(...args) {
@@ -60,6 +65,13 @@ async function page(t, name, cards, query = '') {
     '../../../api/flashcards.js': { ...cardModule, flashcards },
     '../../../api/library.js': { library },
     '../shared/private-page.js': privatePage,
+    '../shared/study-print.js': {
+      fillFlashcardPrint,
+      printStudyPdf(button, message, fill) {
+        printed = new window.DOMParser().parseFromString(studyPrintSource, 'text/html');
+        fill(printed);
+      }
+    },
     '../shared/ui.js': ui
   };
   const context = vm.createContext({
@@ -91,7 +103,16 @@ async function page(t, name, cards, query = '') {
     field.value = value;
     field.dispatchEvent(new window.Event('input', { bubbles: true }));
   }
-  return { document, window, flashcards, calls, watchers, input, leave: () => leave() };
+  return {
+    document,
+    window,
+    flashcards,
+    calls,
+    watchers,
+    input,
+    leave: () => leave(),
+    printed: () => printed
+  };
 }
 
 test('flashcard input is bounded and reviewed-card counts do not count repeated ratings twice', () => {
@@ -307,4 +328,26 @@ test('a recent-flashcard link selects that card after the initial authentication
   );
   assert.equal(app.document.querySelector('#card-position').textContent, 'Card 2 of 2');
   assert.equal(app.document.querySelector('[data-rating="known"]').disabled, true);
+});
+
+test('individual flashcards export the question and answer beside Edit', async t => {
+  const app = await page(t, 'flashcards', [
+    {
+      id: 'example',
+      subjectId: 'web',
+      question: 'What is a join?',
+      answer: '<img src=x> joins tables'
+    }
+  ]);
+  const print = app.document.querySelector('[aria-label="Save as PDF: What is a join?"]');
+  assert.equal(print.previousElementSibling.textContent, 'Edit');
+  print.click();
+  const printable = app.printed();
+  assert.equal(printable.title, 'Flashcard - What is a join?');
+  assert.equal(printable.querySelector('header p').textContent, 'Web Technology');
+  assert.deepEqual(
+    [...printable.querySelectorAll('section p')].map(p => p.textContent),
+    ['What is a join?', '<img src=x> joins tables']
+  );
+  assert.equal(printable.querySelector('img'), null);
 });

@@ -18,7 +18,7 @@
 
 .card-answer summary {
   cursor: pointer;
-  color: var(--green);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -33,7 +33,7 @@
 
 .revision-badge {
   font-size: 10px;
-  color: #667755;
+  color: var(--muted);
 }
 
 .revision-statistics {
@@ -41,7 +41,7 @@
   padding: 22px 25px;
   border: 1px solid var(--line);
   border-radius: 13px;
-  background: white;
+  background: var(--surface);
 }
 
 .revision-progress-row {
@@ -56,7 +56,7 @@
   flex: 1;
   min-width: 40px;
   height: 9px;
-  accent-color: var(--green);
+  accent-color: var(--accent);
 }
 
 .revision-counts {
@@ -105,15 +105,15 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
-  border: 1px solid #d7dfcc;
+  border: 1px solid var(--line);
   border-radius: 17px;
-  background: #fffef9;
+  background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 6px 20px #1a3c2810;
+  box-shadow: 0 6px 20px var(--shadow);
 }
 
 .study-card[aria-pressed='true'] {
-  background: #eff3e7;
+  background: var(--surface-alt);
 }
 
 .study-card .eyebrow {
@@ -121,7 +121,7 @@
 }
 
 #revision-text {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font);
   font-size: 25px;
   line-height: 1.65;
   white-space: pre-wrap;
@@ -132,13 +132,13 @@
 }
 
 .study-card[aria-pressed='true'] #revision-text {
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font);
   font-size: 18px;
 }
 
 .study-card-cue {
   font-size: 10px;
-  color: #7e8c71;
+  color: var(--muted);
 }
 
 .flip-hint {
@@ -176,18 +176,18 @@
 }
 
 .rating-known {
-  background: #e1ecd6;
-  color: #35502c;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .rating-revise {
-  background: #f4e8ce;
-  color: #735223;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .rating-unknown {
-  background: #f0deda;
-  color: #7f4034;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .revision-restart {

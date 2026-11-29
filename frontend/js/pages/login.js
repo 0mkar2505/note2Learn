@@ -1,3 +1,4 @@
+import { billing } from '../../../api/billing.js';
 import { login, observeUser, register, resetPassword } from '../../../api/auth.js';
 import { validateEmail, validateName, validatePassword } from '../shared/validation.js';
 import { fadeIn, friendlyError, showMessage } from '../shared/ui.js';
@@ -13,13 +14,13 @@ function setMode(next) {
   mode = next;
   form.reset();
   showMessage(message, '');
-  tabs.forEach((tab) => {
+  tabs.forEach(tab => {
     const selected = tab.dataset.mode === mode;
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;
   });
   form.setAttribute('aria-labelledby', mode === 'login' ? 'login-tab' : 'register-tab');
-  document.querySelectorAll('[data-register]').forEach((group) => {
+  document.querySelectorAll('[data-register]').forEach(group => {
     group.hidden = mode !== 'register';
     group.querySelector('input').disabled = mode !== 'register';
   });
@@ -37,12 +38,12 @@ function setMode(next) {
   fadeIn(form);
 }
 
-window.addEventListener('pageshow', (event) => {
+window.addEventListener('pageshow', event => {
   if (event.persisted) window.location.reload();
 });
-tabs.forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
-tabs.forEach((tab) =>
-  tab.addEventListener('keydown', (event) => {
+tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+tabs.forEach(tab =>
+  tab.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const next =
@@ -50,12 +51,12 @@ tabs.forEach((tab) =>
         ? tabs[0]
         : event.key === 'End'
           ? tabs[1]
-          : tabs.find((item) => item !== tab);
+          : tabs.find(item => item !== tab);
     setMode(next.dataset.mode);
     next.focus();
   })
 );
-document.querySelector('#show-password').addEventListener('click', (event) => {
+document.querySelector('#show-password').addEventListener('click', event => {
   const input = document.querySelector('#password');
   const show = input.type === 'password';
   input.type = show ? 'text' : 'password';
@@ -67,17 +68,22 @@ document.querySelector('#show-password').addEventListener('click', (event) => {
   event.currentTarget.setAttribute('aria-pressed', String(show));
 });
 
+async function openAccount(user) {
+  const owner = await billing.isOwner(user.uid).catch(() => false);
+  window.location.replace(owner ? './owner.html' : './workspace.html');
+}
+
 function busy(value) {
   form.setAttribute('aria-busy', String(value));
-  form.querySelectorAll('button').forEach((button) => {
+  form.querySelectorAll('button').forEach(button => {
     button.disabled = value;
   });
-  tabs.forEach((tab) => {
+  tabs.forEach(tab => {
     tab.disabled = value;
   });
 }
 
-form.addEventListener('submit', async (event) => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
   submitting = true;
   busy(true);
@@ -89,10 +95,11 @@ form.addEventListener('submit', async (event) => {
       const name = validateName(form.elements.name.value);
       validatePassword(password, form.elements.confirmation.value);
       await register(name, email, password);
+      window.location.replace('./workspace.html');
     } else {
-      await login(email, password);
+      const { user } = await login(email, password);
+      await openAccount(user);
     }
-    window.location.replace('./index.html');
   } catch (error) {
     showMessage(message, friendlyError(error));
     submitting = false;
@@ -117,10 +124,11 @@ document.querySelector('#forgot-password').addEventListener('click', async () =>
   }
 });
 
-setMode('login');
+const requestedMode = new URLSearchParams(window.location.search).get('mode');
+setMode(requestedMode === 'register' ? 'register' : 'login');
 observeUser(
-  (user) => {
-    if (user && !submitting) window.location.replace('./index.html');
+  user => {
+    if (user && !submitting) openAccount(user);
   },
-  (error) => showMessage(message, friendlyError(error))
-).catch((error) => showMessage(message, friendlyError(error)));
+  error => showMessage(message, friendlyError(error))
+).catch(error => showMessage(message, friendlyError(error)));

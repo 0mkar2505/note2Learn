@@ -10,6 +10,60 @@ service cloud.firestore {
         && data.userId == request.auth.uid;
     }
 
+    function isPlatformOwner() {
+      return signedIn()
+        && get(/databases/$(database)/documents/platformOwners/$(request.auth.uid)).data.enabled == true;
+    }
+
+    function accountPlan() {
+      let path = /databases/$(database)/documents/subscriptions/$(request.auth.uid);
+      let subscription = exists(path) ? get(path).data : {};
+      let plan = subscription.get('plan', 'free');
+      return plan in ['pro', 'max']
+        && subscription.get('status', '') == 'active'
+        && subscription.get('accessUntil', null) is timestamp
+        && subscription.accessUntil > request.time ? plan : 'free';
+    }
+
+    function hasProAccess() {
+      return accountPlan() != 'free';
+    }
+
+    function noteCharacterLimit() {
+      let plan = accountPlan();
+      return plan == 'max' ? 100000 : (plan == 'pro' ? 50000 : 25000);
+    }
+
+    match /platformOwners/{uid} {
+      allow get: if signedIn() && uid == request.auth.uid;
+    }
+
+    match /subscriptions/{uid} {
+      allow get: if (signedIn() && uid == request.auth.uid) || isPlatformOwner();
+      allow list: if isPlatformOwner();
+
+      function validSubscription(data) {
+        return data.keys().hasAll(['plan', 'status', 'accessUntil'])
+          && data.plan in ['pro', 'max']
+          && data.status in ['active', 'inactive']
+          && data.accessUntil is timestamp
+          && data.get('email', '') is string
+          && data.get('email', '').size() <= 254;
+      }
+
+      allow create: if isPlatformOwner()
+        && request.resource.data.keys().hasOnly(['plan', 'status', 'accessUntil', 'email'])
+        && validSubscription(request.resource.data);
+      allow update: if isPlatformOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'status', 'accessUntil', 'email'])
+        && validSubscription(request.resource.data);
+      allow delete: if isPlatformOwner();
+    }
+
+    match /apiUsage/{usageId} {
+      allow read: if isPlatformOwner();
+    }
+
     function validCountChange(subjectId) {
       let noteId = request.resource.data.lastNoteId;
       let notePath = /databases/$(database)/documents/notes/$(noteId);
@@ -93,6 +147,7 @@ service cloud.firestore {
           && data.updatedAt == request.time;
       }
       allow get: if isOwner();
+      allow list: if isPlatformOwner();
       allow create: if isOwner()
         && validProfile()
         && request.resource.data.createdAt == request.time;
@@ -214,6 +269,7 @@ service cloud.firestore {
           && data.keys().hasOnly([
             'title',
             'content',
+            'richContent',
             'subjectId',
             'userId',
             'createdAt',
@@ -225,7 +281,9 @@ service cloud.firestore {
           && data.title.size() <= 200
           && data.content is string
           && data.content.size() > 0
-          && data.content.size() <= 60000
+          && data.content.size() <= noteCharacterLimit()
+          && data.get('richContent', '') is string
+          && data.get('richContent', '').size() <= 220000
           && data.subjectId is string
           && data.subjectId.size() > 0
           && data.subjectId.size() <= 128
@@ -327,6 +385,80 @@ service cloud.firestore {
 
       allow delete: if owns(resource.data)
         && flashcardCountChanged(resource.data.subjectId, cardId, -1);
+    }
+
+    match /questionBanks/{bankId} {
+      allow read: if owns(resource.data) && hasProAccess();
+      allow create: if request.resource.data.keys().hasOnly(['userId', 'title', 'createdAt', 'subjectId'])
+        && owns(request.resource.data)
+        && hasProAccess()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && validBankSubject(request.resource.data.subjectId)
+        && request.resource.data.createdAt == request.time;
+      allow update: if owns(resource.data)
+        && hasProAccess()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subjectId'])
+        && validBankSubject(request.resource.data.subjectId);
+
+      function validBankSubject(subjectId) {
+        return validDocumentId(subjectId) && subjectOwnedAfter(subjectId);
+      }
+
+      match /questions/{questionId} {
+        function bankPath() {
+          return /databases/$(database)/documents/questionBanks/$(bankId);
+        }
+
+        function validQuestion() {
+          let data = request.resource.data;
+          return questionId.matches('([1-9]|[1-3][0-9]|40)')
+            && data.keys().hasOnly(['number', 'kind', 'question', 'answer'])
+            && data.number is int
+            && data.number >= 1
+            && data.number <= 99999999
+            && data.kind in ['Short answer', 'MCQ', 'True/False', 'Descriptive']
+            && data.question is string
+            && data.question.size() > 0
+            && data.question.size() <= 2000
+            && data.answer is string
+            && data.answer.size() > 0
+            && data.answer.size() <= 10000;
+        }
+
+        allow read: if owns(get(bankPath()).data) && hasProAccess();
+        allow create: if !exists(bankPath())
+          && owns(getAfter(bankPath()).data)
+          && validQuestion();
+      }
+    }
+
+    function validDocumentId(value) {
+      return value is string
+        && value.size() > 0
+        && value.size() <= 128
+        && !value.matches('.*[/].*');
+    }
+
+    match /quizAttempts/{attemptId} {
+      function validAttempt() {
+        let data = request.resource.data;
+        let bank = get(/databases/$(database)/documents/questionBanks/$(data.bankId)).data;
+        return owns(bank) && data.bankTitle == bank.title
+          && data.total is int && data.total > 0 && data.total <= 40
+          && data.correct is int && data.correct >= 0 && data.correct <= data.total
+          && data.attemptedAt == request.time;
+      }
+
+      allow read: if owns(resource.data);
+      allow create: if owns(request.resource.data)
+        && hasProAccess()
+        && request.resource.data.keys().hasOnly([
+          'userId', 'bankId', 'bankTitle', 'total', 'correct', 'attemptedAt'
+        ])
+        && validDocumentId(request.resource.data.bankId)
+        && validAttempt();
     }
 
     match /{document=**} {

@@ -10,19 +10,19 @@
     />
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script type="module" src="./js/pages/blueprints.js"></script>
-    <link rel="stylesheet" href="./css/appearance.css" />
   </head>
   <body class="blueprints-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="public-header">
-      <a class="brand" href="./index.html">
+      <a class="brand" href="./workspace.html">
         <img src="./assets/mark.svg" width="36" height="36" alt="" />
         Note2Learn
         <span class="brand-dot">.</span>
       </a>
-      <a class="button outline" href="./index.html">My workspace ↗</a>
+      <a class="button outline" href="./workspace.html">My workspace ↗</a>
       <button
         type="button"
         class="theme-toggle"
@@ -87,14 +87,13 @@
             <li>
               <strong>Review before saving.</strong>
               <p>
-                The future importer will preview extracted pairs for correction and
-                confirmation.
+                The importer previews extracted pairs for correction and confirmation.
               </p>
             </li>
           </ol>
           <p class="guide-callout">
-            PDF uploading isn’t available in this release. These examples define the
-            initial format we’ll support.
+            Use these examples to prepare a question bank, then open the
+            <a href="./pdf-import.html">PDF importer</a>.
           </p>
         </aside>
         <section class="blueprint-panel" aria-labelledby="sample-title">
@@ -121,7 +120,7 @@
             id="blueprint-message"
             role="status"
             aria-live="polite"
-            hidden=""
+            hidden
           ></p>
           <article class="sample-paper">
             <div class="sample-paper-heading">
@@ -159,7 +158,7 @@ Enable JavaScript to view and print the interactive examples. Follow the formatt
             <h3>Two separate files</h3>
             <p>
               Print “questions” and “answers” separately. Numbers must match even when the
-              order differs. Unmatched entries will require review.
+              order differs. Unmatched entries appear for review.
             </p>
           </div>
         </div>
@@ -171,4 +170,3 @@ Enable JavaScript to view and print the interactive examples. Follow the formatt
     </footer>
   </body>
 </html>
-

@@ -1,7 +1,13 @@
 import { library } from '../../../api/library.js';
 import { filterNotes, orderByRecent } from '../../../api/library-model.js';
 import { openPrivatePage } from '../shared/private-page.js';
-import { friendlyError, showMessage } from '../shared/ui.js';
+import {
+  bindSubjectLink,
+  element,
+  fillSubjectOptions,
+  friendlyError,
+  showMessage
+} from '../shared/ui.js';
 
 const isNotes = document.body.dataset.page === 'notes';
 const list = document.querySelector('#library-list');
@@ -11,7 +17,6 @@ const form = document.querySelector('#editor-form');
 const editorMessage = document.querySelector('#editor-message');
 const deleteDialog = document.querySelector('#delete-dialog');
 const deleteMessage = document.querySelector('#delete-message');
-const viewDialog = document.querySelector('#note-dialog');
 const newButton = document.querySelector('#new-item');
 let user;
 let subjects = [];
@@ -21,7 +26,6 @@ let subjectsLoaded = false;
 let notesLoaded = !isNotes;
 let editingId = null;
 let editingVersion = null;
-let viewingId = null;
 let deletingId = null;
 let deletingVersion;
 let subscriptionFailed = false;
@@ -32,14 +36,8 @@ let subscriptionGeneration = 0;
 let initialSubjectFilter = new URLSearchParams(location.search).get('subject') || '';
 let requestedNote = new URLSearchParams(location.search).get('note') || '';
 
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 function action(label, handler, className = 'button outline') {
-  const button = element('button', className, label);
+  const button = element(document, 'button', className, label);
   button.type = 'button';
   button.addEventListener('click', handler);
   return button;
@@ -69,22 +67,8 @@ function ready() {
 }
 
 function setOptions(select, selected, includeAll = false) {
-  select.replaceChildren();
-  const placeholder = element(
-    'option',
-    '',
-    includeAll ? 'All subjects' : 'Choose a subject'
-  );
-  placeholder.value = '';
-  select.append(placeholder);
-  [...subjects]
-    .sort((a, b) => a.subjectName.localeCompare(b.subjectName))
-    .forEach(subject => {
-      const option = element('option', '', subject.subjectName);
-      option.value = subject.id;
-      select.append(option);
-    });
-  if (subjects.some(subject => subject.id === selected)) select.value = selected;
+  const placeholder = includeAll ? 'All subjects' : 'Choose a subject';
+  fillSubjectOptions(select, placeholder, subjects, selected);
 }
 
 function render() {
@@ -121,16 +105,18 @@ function render() {
           .includes(search)
       );
   }
+  const label = isNotes ? 'note' : 'subject';
   document.querySelector('#library-count').textContent =
-    `${records.length} ${isNotes ? (records.length === 1 ? 'note' : 'notes') : records.length === 1 ? 'subject' : 'subjects'}`;
+    records.length + ' ' + label + (records.length === 1 ? '' : 's');
   list.replaceChildren();
   if (!records.length) {
-    const empty = element('section', 'empty-library');
-    empty.append(element('span', 'empty-symbol', isNotes ? '▤' : '▦'));
+    const empty = element(document, 'section', 'empty-library');
+    empty.append(element(document, 'span', 'empty-symbol', isNotes ? '▤' : '▦'));
     const filtered =
       search || (isNotes && document.querySelector('#subject-filter').value);
     empty.append(
       element(
+        document,
         'h2',
         '',
         filtered
@@ -142,6 +128,7 @@ function render() {
     );
     empty.append(
       element(
+        document,
         'p',
         'muted',
         filtered
@@ -154,7 +141,7 @@ function render() {
       )
     );
     if (isNotes && subjects.length === 0) {
-      const link = element('a', 'button primary', 'Create a subject ↗');
+      const link = element(document, 'a', 'button primary', 'Create a subject ↗');
       link.href = './subjects.html';
       empty.append(link);
     } else if (!filtered)
@@ -169,27 +156,32 @@ function render() {
     return;
   }
   records.forEach(record => {
-    const card = element('article', 'library-card');
+    const card = element(document, 'article', 'library-card');
     if (isNotes) {
-      card.append(element('span', 'subject-tag', subjectName(record.subjectId)));
-      const title = action(record.title, () => openNote(record.id), 'note-title');
-      const heading = element('h2');
+      card.append(
+        element(document, 'span', 'subject-tag', subjectName(record.subjectId))
+      );
+      const title = element(document, 'a', 'note-title', record.title);
+      title.href = noteLink(record.id);
+      const heading = element(document, 'h2');
       heading.append(title);
-      card.append(heading, element('p', 'note-excerpt', record.content));
+      card.append(heading, element(document, 'p', 'note-excerpt', record.content));
     } else {
       card.append(
-        element('span', 'subject-card-icon', '▦'),
-        element('h2', '', record.subjectName),
+        element(document, 'span', 'subject-card-icon', '▦'),
+        element(document, 'h2', '', record.subjectName),
         element(
+          document,
           'p',
           'note-excerpt',
           record.description || 'A fresh space for this subject’s notes.'
         )
       );
     }
-    const footer = element('div', 'library-card-footer');
+    const footer = element(document, 'div', 'library-card-footer');
     footer.append(
       element(
+        document,
         'span',
         'muted',
         isNotes
@@ -197,16 +189,19 @@ function render() {
           : `${record.noteCount} ${record.noteCount === 1 ? 'note' : 'notes'} · ${record.flashcardCount || 0} cards`
       )
     );
-    const actions = element('div', 'card-actions');
+    const actions = element(document, 'div', 'card-actions');
     if (!isNotes) {
-      const link = element('a', 'small-action', 'View notes');
+      const link = element(document, 'a', 'small-action', 'View notes');
       link.href = `./notes.html?subject=${encodeURIComponent(record.id)}`;
       actions.append(link);
-      const cardsLink = element('a', 'small-action', 'Flashcards');
+      const cardsLink = element(document, 'a', 'small-action', 'Flashcards');
       cardsLink.href = `./flashcards.html?subject=${encodeURIComponent(record.id)}`;
       actions.append(cardsLink);
     }
-    const edit = action('Edit', () => openEditor(record.id), 'small-action');
+    const edit = isNotes
+      ? element(document, 'a', 'small-action', 'Edit')
+      : action('Edit', () => openEditor(record.id), 'small-action');
+    if (isNotes) edit.href = noteLink(record.id) + '&edit=1';
     edit.setAttribute(
       'aria-label',
       `Edit ${isNotes ? record.title : record.subjectName}`
@@ -228,7 +223,7 @@ function render() {
 }
 
 function openEditor(id = null) {
-  const record = id ? (isNotes ? notes : subjects).find(item => item.id === id) : null;
+  const record = id ? subjects.find(item => item.id === id) : null;
   if (id && !record) return;
   if (isNotes && !subjects.length) return;
   editingId = id;
@@ -238,8 +233,6 @@ function openEditor(id = null) {
   document.querySelector('#editor-title').textContent =
     `${id ? 'Edit' : 'New'} ${isNotes ? 'note' : 'subject'}`;
   if (isNotes) {
-    form.elements.title.value = record?.title || '';
-    form.elements.content.value = record?.content || '';
     setOptions(
       form.elements.subjectId,
       record?.subjectId || document.querySelector('#subject-filter').value
@@ -279,33 +272,43 @@ window.addEventListener('beforeunload', event => {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!user || saving) return;
+  if (isNotes) {
+    const title = form.elements.title.value.trim();
+    const subjectId = form.elements.subjectId.value;
+    if (!title || !subjects.some(subject => subject.id === subjectId)) {
+      showMessage(editorMessage, 'Enter a title and choose a subject.');
+      return;
+    }
+    try {
+      window.sessionStorage.setItem(
+        'note2learn-new-note',
+        JSON.stringify({ uid: user.uid, title, subjectId })
+      );
+      dirty = false;
+      editor.close();
+      window.location.assign('./note.html?new=1');
+    } catch {
+      showMessage(
+        editorMessage,
+        'Could not open the editor. Allow site storage and try again.'
+      );
+    }
+    return;
+  }
   const generation = accountGeneration;
   saving = true;
   form.querySelector('fieldset').disabled = true;
   showMessage(editorMessage, 'Saving…', 'success');
   try {
-    if (isNotes) {
-      await library.saveNote(
-        user.uid,
-        {
-          title: form.elements.title.value,
-          content: form.elements.content.value,
-          subjectId: form.elements.subjectId.value,
-          expectedVersion: editingVersion
-        },
-        editingId
-      );
-    } else {
-      await library.saveSubject(
-        user.uid,
-        {
-          subjectName: form.elements.subjectName.value,
-          description: form.elements.description.value,
-          expectedVersion: editingVersion
-        },
-        editingId
-      );
-    }
+    await library.saveSubject(
+      user.uid,
+      {
+        subjectName: form.elements.subjectName.value,
+        description: form.elements.description.value,
+        expectedVersion: editingVersion
+      },
+      editingId
+    );
     if (generation !== accountGeneration) return;
     dirty = false;
     editor.close();
@@ -355,7 +358,6 @@ document.querySelector('#confirm-delete').addEventListener('click', async () => 
       : library.deleteSubject(user.uid, deletingId, deletingVersion));
     if (generation !== accountGeneration) return;
     deleteDialog.close();
-    if (viewDialog?.open) viewDialog.close();
     showMessage(pageMessage, `${isNotes ? 'Note' : 'Subject'} deleted.`, 'success');
   } catch (error) {
     if (generation === accountGeneration) showMessage(deleteMessage, libraryError(error));
@@ -365,22 +367,13 @@ document.querySelector('#confirm-delete').addEventListener('click', async () => 
   }
 });
 
-function openNote(id) {
-  const note = notes.find(item => item.id === id);
-  if (!note) return;
-  viewingId = id;
-  document.querySelector('#view-title').textContent = note.title;
-  document.querySelector('#view-subject').textContent = subjectName(note.subjectId);
-  document.querySelector('#view-content').textContent = note.content;
-  viewDialog.showModal();
+function noteLink(id) {
+  return './note.html?id=' + encodeURIComponent(id);
 }
-document
-  .querySelector('#close-note')
-  ?.addEventListener('click', () => viewDialog.close());
-document.querySelector('#edit-viewed-note')?.addEventListener('click', () => {
-  viewDialog.close();
-  openEditor(viewingId);
-});
+
+function openNote(id) {
+  window.location.replace(noteLink(id));
+}
 
 function libraryError(error) {
   if (error.code === 'permission-denied')
@@ -395,7 +388,7 @@ function startSubscriptions() {
   notesLoaded = !isNotes;
   newButton.disabled = true;
   status('Connecting library…');
-  list.replaceChildren(element('p', 'muted', 'Loading your material…'));
+  list.replaceChildren(element(document, 'p', 'muted', 'Loading your material…'));
   showMessage(pageMessage, '');
   const generation = accountGeneration;
   const stream = ++subscriptionGeneration;
@@ -407,6 +400,7 @@ function startSubscriptions() {
     newButton.disabled = true;
     list.replaceChildren(
       element(
+        document,
         'p',
         'muted',
         'Your library could not be loaded. Check the message above, then select Refresh.'
@@ -466,6 +460,10 @@ openPrivatePage(
     dirty = false;
     editor.close();
     deleteDialog.close();
-    viewDialog?.close();
   }
+);
+
+bindSubjectLink(
+  document.querySelector('#pdf-import-link'),
+  document.querySelector('#subject-filter')
 );

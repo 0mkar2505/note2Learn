@@ -1,0 +1,30 @@
+.quiz-page .panel {
+  margin-bottom: 16px;
+}
+
+#quiz-prompt,
+#quiz-feedback,
+#quiz-options label {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#quiz-options {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+
+#quiz-options label {
+  display: block;
+  padding: 8px 0;
+}
+
+.quiz-move {
+  margin-top: 16px;
+}
+
+#quiz-history li,
+#result-review li {
+  margin-bottom: 8px;
+}

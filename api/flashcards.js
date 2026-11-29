@@ -62,12 +62,13 @@ export function createFlashcardRepository(provideServices = getServices) {
     }
   }
 
-  async function save(userId, values, id = null) {
+  async function save(userId, values, id = null, newId = null) {
     const input = flashcardInput(values.question, values.answer, values.subjectId);
     const { db, storeSDK: sdk } = await provideServices();
-    const reference = id
-      ? sdk.doc(db, 'flashcards', id)
-      : sdk.doc(sdk.collection(db, 'flashcards'));
+    const reference =
+      id || newId
+        ? sdk.doc(db, 'flashcards', id || newId)
+        : sdk.doc(sdk.collection(db, 'flashcards'));
 
     await sdk.runTransaction(db, async transaction => {
       const previous = id
@@ -117,6 +118,32 @@ export function createFlashcardRepository(provideServices = getServices) {
     return reference.id;
   }
 
+  async function saveImported(userId, values, id) {
+    const input = flashcardInput(values.question, values.answer, values.subjectId);
+    try {
+      return await save(userId, input, null, id);
+    } catch (error) {
+      const { db, storeSDK: sdk } = await provideServices();
+      const existing = await sdk
+        .getDocsFromServer(
+          sdk.query(
+            sdk.collection(db, 'flashcards'),
+            sdk.where('userId', '==', userId),
+            sdk.where(sdk.documentId(), '==', id)
+          )
+        )
+        .catch(() => null);
+      const data = existing?.docs[0]?.data();
+      if (
+        data?.question === input.question &&
+        data.answer === input.answer &&
+        data.subjectId === input.subjectId
+      )
+        return id;
+      throw error;
+    }
+  }
+
   async function remove(userId, id, expectedVersion) {
     const { db, storeSDK: sdk } = await provideServices();
     await sdk.runTransaction(db, async transaction => {
@@ -154,7 +181,7 @@ export function createFlashcardRepository(provideServices = getServices) {
     });
   }
 
-  return { save, remove, review };
+  return { save, saveImported, remove, review };
 }
 
 export const flashcards = createFlashcardRepository();

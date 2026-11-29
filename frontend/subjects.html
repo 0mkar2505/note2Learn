@@ -6,28 +6,28 @@
     <title>Subjects · Note2Learn</title>
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script type="module" src="./js/pages/library.js"></script>
-    <link rel="stylesheet" href="./css/appearance.css" />
   </head>
   <body data-page="subjects">
     <a class="skip-link" href="#main">Skip to content</a>
     <section class="boot" id="boot" aria-live="polite">
       <img src="./assets/mark.svg" width="48" height="48" alt="" />
       <h1 id="boot-title">Opening your subjects…</h1>
-      <p id="boot-message" class="message" hidden=""></p>
+      <p id="boot-message" class="message" hidden></p>
       <a href="./login.html">Go to sign in</a>
     </section>
-    <div class="app-layout" id="workspace" hidden="">
+    <div class="app-layout" id="workspace" hidden>
       <aside class="sidebar">
-        <a class="brand" href="./index.html">
+        <a class="brand" href="./workspace.html">
           <img src="./assets/mark.svg" width="36" height="36" alt="" />
           Note2Learn
           <span class="brand-dot">.</span>
         </a>
         <p class="nav-label">YOUR WORKSPACE</p>
         <nav aria-label="Main navigation">
-          <a class="nav-link" href="./index.html">
+          <a class="nav-link" href="./workspace.html">
             <span aria-hidden="true">▦</span>
             Home
           </a>
@@ -47,24 +47,20 @@
             <span aria-hidden="true">↻</span>
             Revision
           </a>
-          <a class="nav-link" href="./blueprints.html">
-            <span aria-hidden="true">↳</span>
-            Import blueprints
+          <a class="nav-link" href="./quiz.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="5" y="4" width="14" height="16" rx="2" />
+              <path d="m8 12 2 2 5-5" />
+            </svg>
+            Quizzes
           </a>
-          <a class="nav-link" href="./profile.html">
-            <span aria-hidden="true">◉</span>
-            My profile
+          <a class="nav-link" href="./plans.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 20h16M7 16v-4m5 4V8m5 8V4" />
+            </svg>
+            Plans
           </a>
         </nav>
-        <div class="sidebar-note">
-          <span class="eyebrow">A PLACE FOR EVERY IDEA</span>
-          <p>
-            Small steps.
-            <br />
-            Clearer thinking.
-          </p>
-          <span class="muted">Organize your material one subject at a time.</span>
-        </div>
         <button class="sign-out" id="sign-out" type="button">
           ↪
           <span>Sign out</span>
@@ -98,7 +94,14 @@
               </svg>
               <span class="theme-track" aria-hidden="true"><span></span></span>
             </button>
-            <span class="avatar" id="avatar" aria-hidden="true">S</span>
+            <a
+              class="avatar"
+              id="avatar"
+              href="./profile.html"
+              aria-label="My profile"
+              title="My profile"
+              >S</a
+            >
           </div>
         </header>
         <main class="workspace-main" id="main">
@@ -108,7 +111,7 @@
               <h1>Your subjects.</h1>
               <p class="muted">Make a home for each part of your learning.</p>
             </div>
-            <button id="new-item" class="button primary" type="button" disabled="">
+            <button id="new-item" class="button primary" type="button" disabled>
               + New subject
             </button>
           </div>
@@ -127,7 +130,7 @@
             id="page-message"
             role="status"
             aria-live="polite"
-            hidden=""
+            hidden
           ></p>
           <div class="library-toolbar">
             <div class="search-field">
@@ -172,7 +175,7 @@
               name="subjectName"
               maxlength="80"
               placeholder="e.g. Web Technology"
-              required=""
+              required
             />
           </div>
           <div class="field">
@@ -193,7 +196,7 @@
             class="message"
             role="status"
             aria-live="polite"
-            hidden=""
+            hidden
           ></p>
           <div class="dialog-actions">
             <button class="button outline" id="cancel-editor" type="button">
@@ -213,7 +216,7 @@
       <p class="eyebrow">A MOMENT TO CHECK</p>
       <h2 id="delete-title">Delete this subject?</h2>
       <p id="delete-description"></p>
-      <p id="delete-message" class="message" role="status" hidden=""></p>
+      <p id="delete-message" class="message" role="status" hidden></p>
       <div class="dialog-actions">
         <button class="button outline" id="cancel-delete" type="button">
           Keep subject
@@ -228,4 +231,3 @@
     </noscript>
   </body>
 </html>
-

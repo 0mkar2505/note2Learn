@@ -10,9 +10,9 @@
     />
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
     <link rel="stylesheet" href="./css/style.css" />
     <script type="module" src="./js/pages/login.js"></script>
-    <link rel="stylesheet" href="./css/appearance.css" />
   </head>
   <body class="auth-page">
     <a class="skip-link" href="#auth-form">Skip to sign in</a>
@@ -62,7 +62,6 @@
       <section class="auth-panel" aria-labelledby="form-title">
         <div class="auth-topline">
           <span>YOUR PERSONAL STUDY SPACE</span>
-          <a href="./blueprints.html">Explore import blueprints ↗</a>
           <button
             type="button"
             class="theme-toggle"
@@ -112,7 +111,7 @@
             </button>
           </div>
           <form id="auth-form">
-            <div class="field" data-register="" hidden="">
+            <div class="field" data-register="" hidden>
               <label for="name">Your name</label>
               <input
                 id="name"
@@ -120,8 +119,8 @@
                 autocomplete="name"
                 maxlength="80"
                 placeholder="What should we call you?"
-                required=""
-                disabled=""
+                required
+                disabled
               />
             </div>
             <div class="field">
@@ -132,7 +131,7 @@
                 type="email"
                 autocomplete="email"
                 placeholder="you@example.com"
-                required=""
+                required
               />
             </div>
             <div class="field">
@@ -144,7 +143,7 @@
                   type="password"
                   autocomplete="current-password"
                   placeholder="Enter your password"
-                  required=""
+                  required
                 />
                 <button
                   type="button"
@@ -162,7 +161,7 @@
                 </button>
               </div>
             </div>
-            <div class="field" data-register="" hidden="">
+            <div class="field" data-register="" hidden>
               <label for="confirmation">Confirm password</label>
               <input
                 id="confirmation"
@@ -171,8 +170,8 @@
                 autocomplete="new-password"
                 placeholder="Re-enter your password"
                 minlength="6"
-                required=""
-                disabled=""
+                required
+                disabled
               />
               <small>
                 Use at least 6 characters. A longer, unique password is better.
@@ -189,7 +188,7 @@
               class="message"
               role="status"
               aria-live="polite"
-              hidden=""
+              hidden
             ></p>
             <button class="button primary full" id="submit-auth" type="submit">
               Sign in to your workspace
@@ -211,12 +210,7 @@
       </section>
     </main>
     <noscript>
-      <p class="noscript">
-        Please enable JavaScript to sign in. You can still
-        <a href="./blueprints.html">read the import guide</a>
-        .
-      </p>
+      <p class="noscript">Please enable JavaScript to sign in.</p>
     </noscript>
   </body>
 </html>
-

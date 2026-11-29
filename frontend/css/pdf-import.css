@@ -1,0 +1,171 @@
+.import-panel {
+  margin-bottom: 16px;
+}
+
+.import-pair {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.import-actions-sticky {
+  position: sticky;
+  top: calc(var(--workspace-sticky-offset) + 0.5rem);
+  z-index: 2;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  box-shadow: 0 3px 12px var(--shadow);
+}
+
+.import-actions-sticky .button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+}
+
+.import-actions-sticky #pair-summary {
+  flex: 1 1 9rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#pair-list :is(input, select, textarea, button),
+#add-pair {
+  scroll-margin-top: 8rem;
+}
+
+.import-panel summary {
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+#cleaned-note-preview {
+  margin-block: 1rem;
+}
+
+#cleaned-note-document {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+#cleaned-note-document .ql-editor {
+  min-height: 10rem;
+  max-height: 52vh;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#cleaned-note-document .ql-code-block-container {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+#cleaned-note-size {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.pdf-dropzone {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+}
+
+.pdf-dropzone[data-dragging] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pdf-dropzone input[type='file'] {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+
+.pdf-dropzone .pdf-choose {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pdf-dropzone .pdf-choose:hover {
+  background: var(--accent-soft);
+}
+
+.pdf-dropzone input:focus-visible + .pdf-choose {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.pdf-dropzone input:disabled + .pdf-choose {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pdf-filename {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.import-guide {
+  margin-inline-start: 0.5rem;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.import-guide:hover,
+.import-guide:focus-visible {
+  border-color: var(--accent);
+  box-shadow:
+    0 4px 12px var(--shadow),
+    0 5px 10px -6px var(--accent);
+}
+
+@media (min-width: 761px) and (min-height: 480px) {
+  .import-guide {
+    position: fixed;
+    z-index: 2;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    margin: 0;
+    background: var(--surface);
+  }
+
+  main:has(.import-guide:not([hidden])) {
+    padding-bottom: 5rem;
+  }
+}
+
+@media (max-height: 479px) {
+  .import-actions-sticky {
+    position: static;
+  }
+}

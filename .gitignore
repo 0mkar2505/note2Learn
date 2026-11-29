@@ -9,5 +9,7 @@ baseline.json
 dist/
 AGENTS.md
 PROJECT_MEMORY.md
-README.md
 
+AGGENTS.md
+.codex/
+.agents/

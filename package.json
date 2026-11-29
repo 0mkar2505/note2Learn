@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node backend/server.mjs",
+    "dev": "node --env-file-if-exists=.env backend/server.mjs",
     "test": "node --experimental-vm-modules --test tests/*.test.js",
     "test:rules": "npx --yes firebase-tools@15.36.0 emulators:exec --only firestore --config backend/firebase.emulators.json --project demo-note2learn \"node --test tests/firestore.rules-check.mjs\"",
     "build:hosting": "node backend/prepare-hosting.mjs",
@@ -16,5 +16,10 @@
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.7"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.1",
+    "pdfjs-dist": "6.5.438",
+    "quill": "2.0.3"
   }
 }

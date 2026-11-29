@@ -1,58 +1,104 @@
-# Note2Learn
+<p align="center">
+  <img src="frontend/assets/mark.svg" width="96" alt="Note2Learn logo">
+</p>
 
-Note2Learn is a web-based study platform for keeping subject notes, question banks, and revision material in one place. The aim is to let students reuse the material they already have, including PDFs, instead of typing everything again.
+<h1 align="center">Note2Learn</h1>
 
-The website is available at [note2learn.web.app](https://note2learn.web.app).
+<p align="center">
+  A study workspace for turning class PDFs into editable notes, flashcards, and quizzes.
+</p>
 
-## What it currently has
+<p align="center">
+  <a href="https://note2learn.web.app">Open Note2Learn</a>
+</p>
 
-Users can create an account, sign in, reset their password, and manage their profile. Each account has its own study material stored in Firebase.
+<p align="center">
+  <img src="docs/landing.png" alt="Note2Learn landing page with the interactive SQL Joins demo">
+</p>
 
-- **Home:** Recent notes and flashcards, along with counts of subjects, notes, cards, and reviewed cards.
-- **Subjects:** Create, rename, describe, and delete subjects. Subjects containing notes or flashcards must be emptied before deletion.
-- **Notes:** Write, read, edit, search, and delete notes, or move them between subjects. Notes currently use plain text.
-- **Flashcards:** Manually create question-and-answer cards, search them, edit them, and organize them by subject.
-- **Revision:** Flip cards, move through a subject's cards or all cards, and mark answers as known, needing revision, or unknown. Ratings and review progress are saved.
-- **Import blueprints:** View, copy, and print sample formats for combined question-and-answer PDFs or separate question and answer files.
-- **Appearance:** Light and dark modes, a saved theme preference, and short page transitions.
+Note2Learn helps students reuse the course material they already have. Organize it by subject, review what was extracted from a PDF, and save study material you can come back to. The public landing page includes a sample SQL Joins demo you can try before signing in.
 
-The current version supports organizing material and revising with manually entered notes and flashcards. PDF uploading and conversion are not available yet; the blueprints are examples for the planned importer.
+## Student workspace
 
-## What is still to be added
+<p align="center">
+  <img src="docs/workspace.png" alt="Student workspace showing subject totals, recent notes, and recent flashcards">
+</p>
 
-The next main part is PDF importing. It needs to support a combined question-and-answer PDF as well as separate question and answer PDFs. The first version will work with selectable text.
+- Organize study material by subject and find recent notes, flashcards, question banks, and quiz scores from Home.
+- Write and edit formatted notes in a full-page editor. Export a note or an individual flashcard as a PDF.
+- Create flashcards manually or import question-and-answer pairs. Flip and rate your cards in Revision.
+- Practice with multiple-choice and true/false quizzes or compare written answers with a reference answer. Scored attempts are saved to your history.
 
-Before anything is saved, users should see a preview of the extracted content. They should be able to correct text, fix question-and-answer matches, and deal with missing or unmatched entries. The reviewed content can then be saved as a question bank and converted into flashcards. Importing PDF text into notes is also still pending.
+## PDF import
 
-After importing, the remaining work includes quizzes using suitable saved questions, written-answer practice, saved quiz attempts, and more detailed study progress. Basic counts and flashcard review progress already exist on Home.
+<p align="center">
+  <img src="docs/pdf-import.png" alt="PDF import preview with three matched SQL questions and answers ready for review">
+</p>
 
-Groq is planned as an additional integration, but it is not connected yet. Its specific use still needs to be decided.
+Import a PDF with selectable text to create an editable note. For flashcards and question banks, use a combined PDF or a question PDF and an answer PDF with matching numbers. The import blueprint shows sample formats. Review and correct the extracted content before saving.
 
-## Longer-term possibilities
+PDF.js reads the files in the browser. If you choose Groq cleanup, the local server sends the extracted text to Groq. You can review the result, edit it, or restore the original extraction.
 
-Scanned PDF recognition, support for complicated document layouts, spaced revision schedules, reminders, and adaptive quizzes are later enhancements. Automatic grading of descriptive answers is also outside the current implementation.
+## Plans and owner dashboard
 
-## How the project is built
+| Plan | Characters per note | Flashcards per import | Groq note cleanup |
+| --- | ---: | ---: | --- |
+| Free | 25,000 | 25 | Format |
+| Pro | 50,000 | 50 | Format and Clarify |
+| Max | 100,000 | 75 | Format, Clarify, and Add study context |
 
-The website uses HTML, CSS, JavaScript, Firebase Authentication, and Cloud Firestore. Firebase Hosting serves the live site.
+Pro and Max can save question banks, start quizzes from them, and generate flashcards from study notes with Groq. Each saved question bank can contain up to 40 pairs.
 
-- `frontend` holds the pages, styles, and interface behavior.
-- `api` holds the browser-side Firebase connection and data operations.
-- `backend` holds the local preview server, database rules, and hosting preparation script.
-- `tests` holds the automated checks.
+<p align="center">
+  <img src="docs/owner-dashboard.png" alt="Owner dashboard showing Free, Pro, and Max accounts and subscription details">
+</p>
 
-To run it locally from the project folder:
+The owner signs in through `admin-login.html` to view account activity, change plans, and review recorded Groq requests and tokens by month. Paid access is assigned manually. The screenshots use sample accounts and study material.
+
+## Technology stack
+
+| Layer | Tools and responsibilities |
+| --- | --- |
+| Frontend | HTML, CSS, and vanilla JavaScript, with Quill for rich-text editing and PDF.js for text extraction |
+| Accounts and data | Firebase Authentication for email and password sign-in, Cloud Firestore for study data, subscriptions, and access rules |
+| Local backend | Node.js for serving the app and handling Groq requests with a server-side key |
+| Hosting | Firebase Hosting for the public landing page and the workspace |
+
+`frontend/` holds the pages and styles, `api/` holds the browser-side data modules, `backend/` holds the local server and Firestore rules, and `tests/` holds the automated checks.
+
+## Run on a fresh Windows PC
+
+1. Install **Node.js 26** with npm. The project was tested on Node.js 26.7.0.
+2. Clone the repository with Git, or download and extract its ZIP. Open PowerShell in the extracted project folder, where `package.json` is located.
+3. Install the locked dependencies and start the local server.
 
 ```powershell
+npm.cmd ci
 npm.cmd run dev
 ```
 
-Then open http://127.0.0.1:5173.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). With internet access, sign in using your existing Note2Learn account or create a student account. This checkout uses the configured Firebase project and its published Firestore rules. Press `Ctrl+C` to stop the local server.
 
-To publish website changes:
+### Enable Groq locally
 
-```powershell
-npm.cmd run deploy:hosting
+In the project root, create a file named `.env` next to `package.json` and add your Groq key.
+
+```dotenv
+GROQ_API_KEY=your-key-here
 ```
 
-The deployment command prepares the website files and updates the configured Hosting site. Database rules and any future backend services need separate deployment. The generated `dist` folder should not be edited directly.
+Restart `npm.cmd run dev`. The local server provides PDF note cleanup and flashcard generation. Keep `.env` private. The hosted build supports the regular study workflows, and Groq runs through the local Node server in this setup.
+
+For optional Groq usage tracking, install the Google Cloud CLI on your development PC. Run `gcloud auth application-default login` with a Google account that can write to the project's Firestore, add `GROQ_USAGE_TRACKING=1` to `.env`, and restart the server.
+
+### Test and deploy
+
+```powershell
+npm.cmd test
+```
+
+To publish frontend changes, authenticate with the Firebase CLI and run `npm.cmd run deploy:hosting`. To publish a Firestore rules change, use:
+
+```powershell
+npx.cmd --yes firebase-tools@15.36.0 deploy --only firestore:rules --project note2learn-1827c
+```

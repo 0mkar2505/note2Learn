@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Import PDF · Note2Learn</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script src="./js/shared/appearance.js"></script>
+    <link rel="stylesheet" href="./css/appearance.css" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./vendor/quill/quill.snow.css" />
+    <script src="./vendor/quill/quill.js" defer></script>
+    <script type="module" src="./js/pages/pdf-import.js"></script>
+    <link rel="stylesheet" href="./css/pdf-import.css" />
+  </head>
+  <body data-page="import">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <section class="boot" id="boot" aria-live="polite">
+      <img src="./assets/mark.svg" width="48" height="48" alt="" />
+      <h1 id="boot-title">Opening PDF import…</h1>
+      <p id="boot-message" class="message" hidden></p>
+      <a href="./login.html">Go to sign in</a>
+    </section>
+    <div class="app-layout" id="workspace" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="./workspace.html">
+          <img src="./assets/mark.svg" width="36" height="36" alt="" />
+          Note2Learn
+          <span class="brand-dot">.</span>
+        </a>
+        <p class="nav-label">YOUR WORKSPACE</p>
+        <nav aria-label="Main navigation">
+          <a class="nav-link" href="./workspace.html">
+            <span aria-hidden="true">▦</span>
+            Home
+          </a>
+          <a class="nav-link" href="./subjects.html">
+            <span aria-hidden="true">◫</span>
+            Subjects
+          </a>
+          <a class="nav-link" href="./notes.html">
+            <span aria-hidden="true">▤</span>
+            Notes
+          </a>
+          <a class="nav-link" href="./flashcards.html">
+            <span aria-hidden="true">▱</span>
+            Flashcards
+          </a>
+          <a class="nav-link" href="./revision.html">
+            <span aria-hidden="true">↻</span>
+            Revision
+          </a>
+          <a class="nav-link" href="./quiz.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="5" y="4" width="14" height="16" rx="2" />
+              <path d="m8 12 2 2 5-5" />
+            </svg>
+            Quizzes
+          </a>
+          <a class="nav-link" href="./plans.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 20h16M7 16v-4m5 4V8m5 8V4" />
+            </svg>
+            Plans
+          </a>
+        </nav>
+        <button class="sign-out" id="sign-out" type="button">
+          ↪
+          <span>Sign out</span>
+        </button>
+      </aside>
+      <div class="app-body">
+        <header class="workspace-header">
+          <span>
+            My workspace
+            <span class="header-divider">/</span>
+            <strong>Notes</strong>
+          </span>
+          <div class="account-chip">
+            <span class="status-pill" id="library-status">Connecting library…</span>
+            <button
+              type="button"
+              class="theme-toggle"
+              data-theme-toggle=""
+              role="switch"
+              aria-checked="false"
+              aria-label="Dark mode"
+            >
+              <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+              <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+              </svg>
+              <span class="theme-track" aria-hidden="true"><span></span></span>
+            </button>
+            <a
+              class="avatar"
+              id="avatar"
+              href="./profile.html"
+              aria-label="My profile"
+              title="My profile"
+              >S</a
+            >
+          </div>
+        </header>
+        <main class="workspace-main" id="main">
+          <div class="page-heading">
+            <div>
+              <h1 id="import-heading">Import a PDF</h1>
+              <p class="muted" id="import-intro">
+                Use PDFs with selectable text. Review the extraction before saving.
+              </p>
+            </div>
+            <a class="button outline" id="back-link" href="./flashcards.html"
+              >Back to study material</a
+            >
+          </div>
+          <p class="message" id="page-message" role="status" hidden></p>
+          <section
+            class="panel import-panel"
+            id="pdf-source-panel"
+            aria-label="Import source"
+          >
+            <div id="note-inputs" hidden>
+              <p class="muted">Choose a PDF to turn its text into an editable note.</p>
+            </div>
+            <div id="bank-inputs" hidden>
+              <div class="field">
+                <label for="import-format">PDF format</label>
+                <select id="import-format">
+                  <option value="combined">Combined questions and answers</option>
+                  <option value="separate">Separate question and answer PDFs</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label id="primary-pdf-label" for="primary-pdf">PDF file</label>
+              <div class="pdf-dropzone">
+                <input
+                  id="primary-pdf"
+                  class="sr-only"
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  aria-labelledby="primary-pdf-label"
+                  aria-describedby="primary-pdf-name"
+                />
+                <label class="button outline pdf-choose" for="primary-pdf"
+                  >Choose PDF</label
+                >
+                <span id="primary-pdf-name" class="pdf-filename muted" role="status"
+                  >Drop a PDF here</span
+                >
+              </div>
+            </div>
+            <div class="field" id="second-file" hidden>
+              <label id="answer-pdf-label" for="answer-pdf">Answers PDF</label>
+              <div class="pdf-dropzone">
+                <input
+                  id="answer-pdf"
+                  class="sr-only"
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  aria-labelledby="answer-pdf-label"
+                  aria-describedby="answer-pdf-name"
+                />
+                <label class="button outline pdf-choose" for="answer-pdf"
+                  >Choose PDF</label
+                >
+                <span id="answer-pdf-name" class="pdf-filename muted" role="status"
+                  >Drop a PDF here</span
+                >
+              </div>
+            </div>
+            <button id="extract-pdfs" class="button primary" type="button" disabled>
+              Extract text
+            </button>
+            <a
+              class="button outline import-guide"
+              id="import-guide"
+              href="./blueprints.html"
+              target="_blank"
+              rel="noopener"
+              aria-label="Import blueprint (opens in a new tab)"
+              hidden
+            >
+              Import blueprint
+            </a>
+          </section>
+          <section
+            class="panel import-panel"
+            id="flashcard-source"
+            aria-label="Study notes"
+            hidden
+          >
+            <p id="flashcard-access" class="muted" role="status">Checking plan...</p>
+            <div class="field">
+              <label for="flashcard-notes">Study notes</label>
+              <textarea id="flashcard-notes" rows="10" maxlength="12000"></textarea>
+            </div>
+            <p class="muted">
+              When you generate cards, this text is sent to Groq. Review the questions and
+              answers before saving.
+            </p>
+            <button
+              id="generate-flashcards"
+              class="button primary"
+              type="button"
+              disabled
+            >
+              Generate flashcards
+            </button>
+          </section>
+          <section
+            id="saved-banks-panel"
+            class="panel import-panel"
+            aria-label="Saved question banks"
+          >
+            <p id="bank-access" class="muted" role="status">Checking plan…</p>
+            <a id="bank-plans" href="./plans.html" hidden>View plans</a>
+            <div class="field" id="saved-bank-field" hidden>
+              <label for="saved-bank">Saved question banks</label>
+              <select id="saved-bank">
+                <option value="">Choose a saved bank</option>
+              </select>
+            </div>
+            <button id="open-bank" class="button outline" type="button" disabled hidden>
+              Open bank
+            </button>
+            <p id="bank-message" class="message" role="status" hidden></p>
+          </section>
+          <p id="import-status" role="status"></p>
+          <section
+            class="panel import-panel"
+            id="import-preview"
+            aria-labelledby="preview-heading"
+            hidden
+          >
+            <h2 id="preview-heading">Review before saving</h2>
+            <p id="import-warning" class="muted"></p>
+            <div class="field" id="import-title-field">
+              <label id="title-label" for="import-title">Title</label>
+              <input id="import-title" maxlength="200" />
+            </div>
+            <div class="field">
+              <label for="import-subject">Subject</label>
+              <select id="import-subject">
+                <option value="">Loading subjects…</option>
+              </select>
+              <a id="create-subject" href="./subjects.html" hidden>Create a subject</a>
+            </div>
+            <div id="note-cleanup" hidden>
+              <p id="cleanup-access" class="muted"></p>
+              <p class="muted">
+                Cleanup sends the extracted text to Groq. Review the result before saving.
+              </p>
+              <div class="field">
+                <label for="cleanup-mode">Cleanup mode</label>
+                <select id="cleanup-mode" aria-describedby="cleanup-mode-help" disabled>
+                  <option value="format" selected>Format only</option>
+                  <option value="clarify">Clarify (Pro or Max)</option>
+                  <option value="context">Add study context (Max)</option>
+                </select>
+                <span id="cleanup-mode-help" class="muted"></span>
+              </div>
+              <button id="clean-pdf" class="button outline" type="button" disabled>
+                Clean up with Groq
+              </button>
+              <details id="cleanup-original" hidden>
+                <summary>Text before cleanup</summary>
+                <div class="field">
+                  <label for="original-pdf-text">Original text</label>
+                  <textarea id="original-pdf-text" rows="8" readonly></textarea>
+                </div>
+                <button id="restore-pdf-text" class="button outline" type="button">
+                  Restore original text
+                </button>
+              </details>
+            </div>
+            <section
+              id="cleaned-note-preview"
+              aria-labelledby="cleaned-note-heading"
+              hidden
+            >
+              <h3 id="cleaned-note-heading">Cleaned note</h3>
+              <div id="cleaned-note-document"></div>
+              <p id="cleaned-note-size" class="muted"></p>
+            </section>
+            <details id="raw-preview" open>
+              <summary>Extracted text</summary>
+              <div class="field">
+                <label for="extracted-text">PDF text</label>
+                <textarea id="extracted-text" rows="12"></textarea>
+                <span id="note-size" class="muted"></span>
+              </div>
+              <div class="field" id="answer-source" hidden>
+                <label for="extracted-answers">Answer text</label>
+                <textarea id="extracted-answers" rows="8"></textarea>
+              </div>
+              <button id="match-pairs" class="button outline" type="button">
+                Match edited text
+              </button>
+              <p id="unmatched-text" class="muted"></p>
+            </details>
+            <div id="import-actions" class="import-actions">
+              <p id="pair-summary" aria-live="polite" hidden></p>
+              <button id="save-bank" class="button outline" type="button" disabled>
+                Save question bank
+              </button>
+              <button id="save-import" class="button primary" type="button" disabled>
+                Save
+              </button>
+            </div>
+            <div id="pair-preview" hidden>
+              <h3>Question and answer pairs</h3>
+              <p class="muted" id="pair-help">
+                Edit the pairs below. To fix a wrong match, move the answer to the right
+                question and remove any leftover row.
+              </p>
+              <div id="pair-list"></div>
+              <button id="add-pair" class="button outline" type="button">
+                Add a pair
+              </button>
+            </div>
+          </section>
+          <a id="import-result" class="button primary" hidden></a>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
