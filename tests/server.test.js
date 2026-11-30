@@ -78,7 +78,9 @@ test('reorganized pages and modules load without exposing backend files', async 
     '/api/note-format.js',
     '/api/flashcards.js',
     '/js/shared/private-page.js',
-    '/js/import/blueprints.js'
+    '/js/import/blueprints.js',
+    '/vendor/pdfmake/pdfmake.min.js',
+    '/vendor/pdfmake/vfs_fonts.js'
   ]) {
     const response = await fetch(address + pathname);
     assert.equal(response.status, 200, pathname);

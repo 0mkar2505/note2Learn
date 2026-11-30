@@ -69,4 +69,12 @@ for (const name of ['quill.js', 'quill.snow.css']) {
 }
 await cp(path.join(quillRoot, 'LICENSE'), path.join(quillOutput, 'LICENSE'));
 
+const pdfmakeRoot = path.join(projectRoot, 'node_modules', 'pdfmake');
+const pdfmakeOutput = path.join(outputRoot, 'vendor', 'pdfmake');
+await mkdir(pdfmakeOutput, { recursive: true });
+for (const name of ['pdfmake.min.js', 'vfs_fonts.js']) {
+  await cp(path.join(pdfmakeRoot, 'build', name), path.join(pdfmakeOutput, name));
+}
+await cp(path.join(pdfmakeRoot, 'LICENSE'), path.join(pdfmakeOutput, 'LICENSE'));
+
 console.log('Hosting files prepared in dist. Source files are unchanged.');

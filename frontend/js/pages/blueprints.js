@@ -1,5 +1,5 @@
 import { blueprints } from '../import/blueprints.js';
-import { openPrintFrame } from '../shared/print-frame.js';
+import { downloadStudyPdf } from '../shared/study-pdf.js';
 import { showMessage } from '../shared/ui.js';
 const select = document.querySelector('#blueprint-format');
 const message = document.querySelector('#blueprint-message');
@@ -11,44 +11,16 @@ function render() {
   showMessage(message, '');
 }
 select.addEventListener('change', render);
-function printExample() {
+const download = document.querySelector('#download-example');
+download.addEventListener('click', () => {
   const example = blueprints[select.value];
-  const button = document.querySelector('#print-example');
-  const source = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Note2Learn blueprint</title>
-  <style>
-    :root { color-scheme: light; background: white; color: black; }
-    body { margin: 0; font-family: Arial, sans-serif; }
-    h1 { font-size: 18pt; margin: 0 0 20px; }
-    p { font-size: 9pt; margin: 0 0 12px; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 11pt/1.7 Arial, sans-serif; }
-    @page { size: A4; margin: 18mm; }
-  </style>
-</head>
-<body><p></p><h1></h1><pre></pre></body>
-</html>`;
-
-  openPrintFrame(
-    button,
-    source,
-    page => {
-      page.title = example.title;
-      page.querySelector('p').textContent = example.label;
-      page.querySelector('h1').textContent = example.title;
-      page.querySelector('pre').textContent = example.text;
-    },
-    () =>
-      showMessage(
-        message,
-        'The print preview could not open. Try again in Chrome or Edge.'
-      )
-  );
-}
-
-document.querySelector('#print-example').addEventListener('click', printExample);
+  downloadStudyPdf(download, message, {
+    title: example.title,
+    subject: example.label,
+    content: [{ text: example.text }],
+    filename: 'Blueprint - ' + example.label
+  });
+});
 document.querySelector('#copy-example').addEventListener('click', async () => {
   const example = blueprints[select.value];
   try {

@@ -25,7 +25,7 @@ Note2Learn helps students reuse the course material they already have. Organize 
 </p>
 
 - Organize study material by subject and find recent notes, flashcards, question banks, and quiz scores from Home.
-- Write and edit formatted notes in a full-page editor. Export a note or an individual flashcard as a PDF.
+- Write and edit formatted notes in a full-page editor. Download a note or an individual flashcard as a PDF.
 - Create flashcards manually or import question-and-answer pairs. Flip and rate your cards in Revision.
 - Practice with multiple-choice and true/false quizzes or compare written answers with a reference answer. Scored attempts are saved to your history.
 

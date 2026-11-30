@@ -5,10 +5,7 @@ import vm from 'node:vm';
 import { planLimits } from '../api/plan-limits.js';
 import { JSDOM } from 'jsdom';
 import * as formats from '../api/note-format.js';
-import {
-  fillNotePrint,
-  studyPrintSource
-} from '../frontend/js/shared/study-print.js';
+import { notePdfBlocks } from '../frontend/js/shared/study-pdf.js';
 import * as ui from '../frontend/js/shared/ui.js';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
@@ -77,11 +74,10 @@ async function openNote(t, query, record) {
       }
     },
     '../../../api/note-format.js': formats,
-    '../shared/study-print.js': {
-      fillNotePrint,
-      printStudyPdf(button, message, fill) {
-        printed = new window.DOMParser().parseFromString(studyPrintSource, 'text/html');
-        fill(printed);
+    '../shared/study-pdf.js': {
+      notePdfBlocks,
+      downloadStudyPdf(button, message, pdf) {
+        printed = pdf;
       }
     },
     '../shared/ui.js': ui,
@@ -176,14 +172,14 @@ test('legacy plain text opens read-only and Cancel restores it after editing', a
   assert.equal(app.find('#note-toolbar').hidden, true);
   const edit = app.find('.note-header #edit-note');
   assert.equal(app.find('#note-reader-actions').hidden, false);
-  const print = app.find('#print-note');
+  const print = app.find('#download-note');
   assert.equal(edit.nextElementSibling, print);
   print.click();
   const pages = app.printed();
   assert.equal(pages.title, 'PDF note');
-  assert.equal(pages.querySelector('header p').textContent, 'Databases');
-  assert.equal(pages.querySelector('main img'), null);
-  assert.match(pages.querySelector('main').textContent, /SQL example/);
+  assert.equal(pages.subject, 'Databases');
+  assert.match(JSON.stringify(pages.content), /SQL example/);
+  assert.match(JSON.stringify(pages.content), /<img src=x>/);
   edit.click();
   assert.equal(app.find('#note-reader-actions').hidden, true);
   assert.equal(app.editor.isEnabled(), true);

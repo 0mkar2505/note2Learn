@@ -2,7 +2,7 @@ import { library } from '../../../api/library.js';
 import { billing } from '../../../api/billing.js';
 import { planLimits } from '../../../api/plan-limits.js';
 import { noteFormats, noteFromEditor, readNoteOps } from '../../../api/note-format.js';
-import { fillNotePrint, printStudyPdf } from '../shared/study-print.js';
+import { downloadStudyPdf, notePdfBlocks } from '../shared/study-pdf.js';
 import { openPrivatePage } from '../shared/private-page.js';
 import { fillSubjectOptions, friendlyError, showMessage } from '../shared/ui.js';
 
@@ -22,7 +22,7 @@ const subject = document.querySelector('#document-subject');
 const toolbar = document.querySelector('#note-toolbar');
 const readerActions = document.querySelector('#note-reader-actions');
 const edit = document.querySelector('#edit-note');
-const print = document.querySelector('#print-note');
+const download = document.querySelector('#download-note');
 const cancel = document.querySelector('#cancel-note');
 const save = document.querySelector('#save-note');
 const characterCount = document.querySelector('#note-character-count');
@@ -175,14 +175,13 @@ async function loadNote(user) {
 }
 
 edit.addEventListener('click', openEditor);
-print.addEventListener('click', () => {
+download.addEventListener('click', () => {
   if (!note || editing || isNew) return;
-  const printable = {
+  downloadStudyPdf(download, message, {
     title: note.title,
     subject: subjectLabel.textContent,
-    html: editor.getSemanticHTML()
-  };
-  printStudyPdf(print, message, page => fillNotePrint(page, printable));
+    content: notePdfBlocks(readNoteOps(note))
+  });
 });
 form.addEventListener('input', () => {
   if (editing) dirty = true;

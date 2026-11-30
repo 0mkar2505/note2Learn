@@ -66,11 +66,12 @@ const server = http.createServer(async (request, response) => {
       /^vendor\/pdfjs\/(pdf(?:\.worker)?\.mjs|cmaps\/[\w-]+\.bcmap|standard_fonts\/[\w.-]+\.(?:pfb|ttf))$/
     );
     const quillAsset = relativePath.match(/^vendor\/quill\/(quill\.js|quill\.snow\.css)$/);
+    const pdfmakeAsset = relativePath.match(/^vendor\/pdfmake\/(pdfmake\.min|vfs_fonts)\.js$/);
     const unsafePath = parts.some((part) => part.startsWith('.') || part.includes(':'));
 
     if (
       unsafePath ||
-      (!pdfAsset && !quillAsset && (!allowedPaths.includes(parts[0]) || !contentTypes[extension])) ||
+      (!pdfAsset && !quillAsset && !pdfmakeAsset && (!allowedPaths.includes(parts[0]) || !contentTypes[extension])) ||
       (parts[0] === 'api' && extension !== '.js')
     ) {
       response.writeHead(404).end('Not found');
@@ -83,11 +84,13 @@ const server = http.createServer(async (request, response) => {
         ? projectRoot
         : quillAsset
           ? path.join(projectRoot, 'node_modules', 'quill', 'dist')
-          : frontendRoot;
+          : pdfmakeAsset
+            ? path.join(projectRoot, 'node_modules', 'pdfmake', 'build')
+            : frontendRoot;
     const assetPath = pdfAsset?.[1];
     const filePath = path.resolve(
       directory,
-      assetPath ? (extension === '.mjs' ? 'legacy/build/' : '') + assetPath : quillAsset?.[1] || relativePath
+      assetPath ? (extension === '.mjs' ? 'legacy/build/' : '') + assetPath : quillAsset?.[1] || (pdfmakeAsset ? pdfmakeAsset[1] + '.js' : relativePath)
     );
 
     if (!filePath.startsWith(directory + path.sep) || !(await stat(filePath)).isFile()) {

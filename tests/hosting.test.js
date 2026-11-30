@@ -41,6 +41,9 @@ test('Hosting package keeps page assets and module imports together without publ
   assert.ok(vendor.includes('vendor/quill/quill.js'));
   assert.ok(vendor.includes('vendor/quill/quill.snow.css'));
   assert.ok(vendor.includes('vendor/quill/LICENSE'));
+  assert.ok(vendor.includes('vendor/pdfmake/pdfmake.min.js'));
+  assert.ok(vendor.includes('vendor/pdfmake/vfs_fonts.js'));
+  assert.ok(vendor.includes('vendor/pdfmake/LICENSE'));
   assert.ok(vendor.includes('vendor/pdfjs/pdf.mjs'));
   assert.ok(vendor.includes('vendor/pdfjs/pdf.worker.mjs'));
   assert.ok(vendor.some((file) => file.startsWith('vendor/pdfjs/cmaps/')));

@@ -5,7 +5,7 @@ import {
   revisionSummary
 } from '../../../api/flashcards.js';
 import { library } from '../../../api/library.js';
-import { fillFlashcardPrint, printStudyPdf } from '../shared/study-print.js';
+import { downloadStudyPdf } from '../shared/study-pdf.js';
 import { openPrivatePage } from '../shared/private-page.js';
 import {
   bindSubjectLink,
@@ -125,17 +125,21 @@ function render() {
     edit.type = 'button';
     edit.setAttribute('aria-label', `Edit ${card.question}`);
     edit.addEventListener('click', () => openEditor(card));
-    const print = element(document, 'button', 'small-action', 'Save as PDF');
-    print.type = 'button';
-    print.setAttribute('aria-label', `Save as PDF: ${card.question}`);
-    print.addEventListener('click', () => {
-      printStudyPdf(print, message, page =>
-        fillFlashcardPrint(page, {
-          subject: name,
-          question: card.question,
-          answer: card.answer
-        })
-      );
+    const download = element(document, 'button', 'small-action', 'Download PDF');
+    download.type = 'button';
+    download.setAttribute('aria-label', 'Download PDF: ' + card.question);
+    download.addEventListener('click', () => {
+      downloadStudyPdf(download, message, {
+        title: 'Flashcard',
+        subject: name,
+        filename: 'Flashcard - ' + card.question,
+        content: [
+          { text: 'Question', style: 'heading2' },
+          { text: card.question },
+          { text: 'Answer', style: 'heading2' },
+          { text: card.answer }
+        ]
+      });
     });
     const remove = element(document, 'button', 'small-action danger-text', 'Delete');
     remove.type = 'button';
@@ -148,7 +152,7 @@ function render() {
       deleteDialog.showModal();
       document.querySelector('#cancel-delete').focus();
     });
-    actions.append(edit, print, remove);
+    actions.append(edit, download, remove);
     footer.append(actions);
     item.append(footer);
     list.append(item);
